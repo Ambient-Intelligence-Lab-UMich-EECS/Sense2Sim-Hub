@@ -711,8 +711,8 @@ const PHEN_FLAT = PHEN.flatMap(g => g[1]);
 const GROUP_OF = Object.fromEntries(PHEN.flatMap(([g, ps]) => ps.map(p => [p, g])));
 const SIMS = ["Human motion", "Object", "Environment", "Vibration", "Physiology", "Injected signal"];
 const MODELS = ["Built", "A", "B", "C", "X", "Unrated"];
-// the Model rating filter starts with A and B on; a link to a paper that hides (#<key>) starts with every rating on
-const MODEL_START = (() => { const p = byKey.get(decodeURIComponent(location.hash.slice(1))); return p && !(p.ours && ["A", "B"].includes(p.ours.model)) ? MODELS : ["A", "B"]; })();
+// the Model rating filter starts with every rating on (the owner, 2026-12-05: “sensing universe的ab 默认filter可以取消了”)
+const MODEL_START = MODELS;
 const MODEL_TEXT = { Built: "Built: a browser model exists", A: "A: fixed by the paper's equations", B: "B: computable, parameters assumed", C: "C: output is learned or measured",
   X: "X: no physical model to simulate", Unrated: "Not rated yet" };
 // where a paper's rating comes from (build/rating.py)
