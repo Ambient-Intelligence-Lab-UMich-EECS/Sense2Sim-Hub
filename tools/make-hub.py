@@ -85,9 +85,12 @@ VIDEO = """
       <span class="vcshade" aria-hidden="true"></span>
       <span class="vcchip" aria-hidden="true"><i></i>Film · 2:07</span>
       <span class="vcmid" aria-hidden="true">
-        <span class="vcplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-        <strong class="vctitle"><span class="vcagain">Watch again: </span><span class="vcname">Sense2Sim</span> Demo in two minutes</strong>
-        <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound · 2560 × 1440</span>
+        <span class="vcbrand">Sense2Sim</span>
+        <span class="vch1"><span>Turning Ubiquitous and Wearable Sensing</span> <span class="b">Research Into Interactive Physical Models</span></span>
+        <span class="vctag">Thirteen sensing papers, each rebuilt as a simulator you can run</span>
+        <span class="vcrow"><span class="vcplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span class="vcrt"><strong class="vctitle"><span class="vcagain">Watch again: </span>Demo in two minutes</strong>
+          <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound · 2560 × 1440</span></span></span>
       </span>
       <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"><i style="left: 12%"></i><i style="left: 30%"></i><i style="left: 52%"></i><i style="left: 74%"></i></span><span>2:07</span></span>
     </div>
@@ -314,19 +317,26 @@ css = '''
 .vcover.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s ease, visibility 0s linear .45s; }
 .vcover:focus-visible { outline: 3px solid #9fc1ff; outline-offset: -3px; }
 .vcover .vcanim { position: absolute; inset: 0; border: 0; } .vcover .vcanim svg { display: block; width: 100%; height: 100%; }
-.vcover .vcshade { position: absolute; inset: 0; background: radial-gradient(ellipse 38% 42% at 50% 54%, rgba(5,7,11,.78), rgba(5,7,11,.35) 70%, rgba(5,7,11,.12)); }
+.vcover { container-type: size; }
+.vcover .vcshade { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 64% at 50% 50%, rgba(5,7,11,.84), rgba(5,7,11,.5) 70%, rgba(5,7,11,.2)); }
 .vcover .vcchip { position: absolute; left: clamp(10px, 1.6vw, 22px); top: clamp(10px, 1.6vw, 22px); display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
   border-radius: 999px; background: rgba(5,7,11,.7); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: clamp(11px, 1vw, 14px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .vcover .vcchip i { width: 8px; height: 8px; border-radius: 50%; background: #ff5b5b; box-shadow: 0 0 10px #ff5b5b; }
-.vcover .vcmid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); width: min(86%, 760px); display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 18px); text-align: center; }
-.vcover .vcplay { width: clamp(58px, 9vw, 128px); height: clamp(58px, 9vw, 128px); border-radius: 50%; display: grid; place-items: center;
+.vcover .vcmid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 90cqw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.vcover .vcbrand { font-size: min(14cqh, 11cqw); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08;
+  background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vcover .vch1 { margin-top: 1.4cqh; font-size: min(6cqh, 4.4cqw); font-weight: 700; line-height: 1.22; letter-spacing: -0.022em; color: #fff; max-width: 24em; text-wrap: balance; }
+.vcover .vch1 > span { display: block; } .vcover .vch1 .b { color: #c9ccd4; }
+.vcover .vctag { margin-top: 2.2cqh; font-size: min(3.4cqh, 2.7cqw); color: var(--ink-2); line-height: 1.3; }
+.vcover .vcrow { margin-top: 5cqh; display: flex; align-items: center; gap: min(2.4cqh, 2cqw); text-align: left; }
+.vcover .vcrt { display: flex; flex-direction: column; gap: .6cqh; }
+.vcover .vcplay { flex: none; width: min(14cqh, 11cqw); height: min(14cqh, 11cqw); border-radius: 50%; display: grid; place-items: center;
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 0 0 rgba(159,193,255,.55), 0 0 60px rgba(159,193,255,.35); transition: transform .25s ease; }
 .vcover .vcplay svg { width: 42%; height: 42%; fill: #000; margin-left: 7%; }
 .vcover:hover .vcplay { transform: scale(1.07); }
-.vcover .vctitle { color: #fff; font-size: clamp(16px, 2.3vw, 38px); line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
-.vcover .vcname { background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.vcover .vctitle { color: #fff; font-size: min(4.4cqh, 3.3cqw); line-height: 1.15; }
 .vcover .vcagain { display: none; } .vcover.again .vcagain { display: inline; }
-.vcover .vcsub { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: clamp(12px, 1.15vw, 18px); }
+.vcover .vcsub { display: inline-flex; align-items: center; gap: .5em; color: var(--ink-2); font-size: min(3cqh, 2.4cqw); }
 .vcover .vcsub svg { width: 1.3em; height: 1.3em; fill: currentColor; } .vcover .vcsub svg .w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .vcover .vcbar { position: absolute; left: clamp(12px, 2vw, 28px); right: clamp(12px, 2vw, 28px); bottom: clamp(10px, 1.8vw, 24px); display: flex; align-items: center; gap: 12px;
   color: rgba(255,255,255,.75); font-size: clamp(11px, .95vw, 14px); font-variant-numeric: tabular-nums; }
@@ -339,7 +349,10 @@ css = '''
 @media (prefers-reduced-motion: reduce) { .vcover, .vcover.gone, .vcover .vcplay { transition: none; } .vcover:hover .vcplay { transform: none; } }
 @keyframes vcspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .vcover:not(.busy):not(.gone) .vcplay { animation: sndPulse 2s ease-out infinite; } }
-@media (max-width: 560px) { .vcover .vcsub { display: none; } .vcover .vcbar span:not(.vctrack) { display: none; } }
+@media (max-width: 700px) and (orientation: portrait) { .vidbox:has(.vcover:not(.gone)) { aspect-ratio: 4 / 5; }
+  .vcover .vcmid { top: 47%; } .vcover .vcbrand { font-size: 15cqw; } .vcover .vch1 { font-size: 6.6cqw; } .vcover .vctag { font-size: 4.2cqw; }
+  .vcover .vcplay { width: 16cqw; height: 16cqw; } .vcover .vctitle { font-size: 5cqw; } .vcover .vcsub { font-size: 3.8cqw; } }
+@media (max-width: 380px) { .vcover .vcbar span:not(.vctrack) { display: none; } }
 /* the sound (the owner, 2026-12-05: “现在很难找到 取消静音按钮”): first large in the middle of the film, after 6 s small
    in its corner; both in the colours of the play button, with a slow pulse */
 .vidsound { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px;
