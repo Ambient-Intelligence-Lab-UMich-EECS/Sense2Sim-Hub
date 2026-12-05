@@ -80,13 +80,13 @@ VIDEO = """
 <section class="vid" id="video" aria-label="Sense2Sim demo video">
   <div class="vidbox">
     <video id="demo" controls playsinline preload="metadata" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
-    <div class="vcover" id="vcover" role="button" tabindex="0" aria-label="Play the film: Sense2Sim in two minutes, with sound">
+    <div class="vcover" id="vcover" role="button" tabindex="0" aria-label="Play the film: Sense2Sim Demo in two minutes, with sound">
       <div class="incard vcanim" style="--mc: var(--acoustic); --k: 0" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">@@ANIM@@</svg></div>
       <span class="vcshade" aria-hidden="true"></span>
       <span class="vcchip" aria-hidden="true"><i></i>Film · 2:07</span>
       <span class="vcmid" aria-hidden="true">
         <span class="vcplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-        <strong class="vctitle"><span class="vcagain">Watch again: </span><span class="vcname">Sense2Sim</span> in two minutes</strong>
+        <strong class="vctitle"><span class="vcagain">Watch again: </span><span class="vcname">Sense2Sim</span> Demo in two minutes</strong>
         <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound · 2560 × 1440</span>
       </span>
       <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"><i style="left: 12%"></i><i style="left: 30%"></i><i style="left: 52%"></i><i style="left: 74%"></i></span><span>2:07</span></span>
@@ -94,7 +94,7 @@ VIDEO = """
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg><span>Click for sound</span></button>
   </div>
-  <div class="vidcap"><span>Sense2Sim in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
+  <div class="vidcap"><span>Sense2Sim Demo in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
 </section>
 """
 VIDEO = VIDEO.replace("@@ANIM@@", paper_anim())
