@@ -1,0 +1,15 @@
+[
+ {"mod": "Acoustic", "repo": "LLAP", "short": "LLAP", "title": "Device-Free Gesture Tracking Using Acoustic Signals", "venue": "ACM MobiCom 2016", "g": 1, "i": 53},
+ {"mod": "Acoustic", "repo": "VECTOR", "short": "VECTOR", "title": "VECTOR: Velocity Based Temperature-field Monitoring with Distributed Acoustic Devices", "venue": "ACM IMWUT 2022 (UbiComp)", "g": 1, "i": 176},
+ {"mod": "Acoustic", "repo": "WindDancer", "short": "WindDancer", "title": "WindDancer: Understanding Acoustic Sensing under Ambient Airflow", "venue": "ACM IMWUT 2025", "g": 1, "i": 263},
+ {"mod": "Electric", "repo": "Inkput", "short": "Inkput", "title": "Conductive Inkjet Printed Passive 2D TrackPad for VR Interaction", "venue": "ACM MobiCom 2018", "g": 3, "i": 58},
+ {"mod": "Electric", "repo": "SwimHR", "short": "SwimHR", "title": "SwimHR: Wearable-Free Heart Rate Monitoring for Swimmers via Water-Mediated ECG Sensing", "venue": "ACM MobiCom 2026", "g": 3, "i": 135},
+ {"mod": "Magnetic", "repo": "MagDesk", "short": "MagDesk", "title": "MagDesk: Interactive Tabletop Workspace Based on Passive Magnetic Tracking", "venue": "ACM IMWUT 2024", "g": 5, "i": 68},
+ {"mod": "Magnetic", "repo": "MagX", "short": "MagX", "title": "MagX: Wearable, Untethered Hands Tracking with Passive Magnets", "venue": "ACM MobiCom 2021", "g": 5, "i": 45},
+ {"mod": "Mechanical", "repo": "Seismo", "short": "Seismo", "title": "Seismo: Blood Pressure Monitoring using Built-in Smartphone Accelerometer and Camera", "venue": "ACM CHI 2018", "g": 4, "i": 42},
+ {"mod": "Mechanical", "repo": "SurfaceVibe", "short": "SurfaceVibe", "title": "SurfaceVibe: Vibration-Based Tap & Swipe Tracking on Ubiquitous Surfaces", "venue": "ACM/IEEE IPSN 2017", "g": 4, "i": 33},
+ {"mod": "Optical", "repo": "MoireLens", "short": "MoiréLens", "title": "MoiréLens: Bringing Schlieren Imaging into Real-World Environments Using Moiré Patterns", "venue": "ACM SenSys 2026", "g": 2, "i": 236},
+ {"mod": "Optical", "repo": "MoireWidgets", "short": "MoiréWidgets", "title": "MoiréWidgets: High-Precision, Passive Tangible Interfaces via Moiré Effect", "venue": "ACM CHI 2024", "g": 2, "i": 197},
+ {"mod": "RF", "repo": "MilliMirror", "short": "MilliMirror", "title": "MilliMirror: 3D Printed Reflecting Surface for Millimeter-Wave Coverage Expansion", "venue": "ACM MobiCom 2022", "g": 0, "i": 273},
+ {"mod": "RF", "repo": "mmVib", "short": "mmVib", "title": "mmVib: Micrometer-Level Vibration Measurement with mmWave Radar", "venue": "ACM MobiCom 2020", "g": 0, "i": 187}
+]

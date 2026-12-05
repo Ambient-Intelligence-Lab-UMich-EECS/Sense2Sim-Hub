@@ -3,11 +3,13 @@
      1  three first pages, large, under the title (their titles are general and made up: no paper's name)
      2  the view pulls back: more and more papers, smaller and smaller, a wall of them, nearer and farther
         ones moving apart (parallax)
-     3  each paper shrinks to a star and flies to its place in the Sensing Universe: the galaxies of the LLAP
+     3  each paper shrinks to a star and flies to its place in the Sensing Universe: the galaxies of the per-paper
         page's flight (one cluster for each way of sensing, the oldest paper at its heart, the newest at its rim)
-     4  the stars and their dust turn to particles and settle as a point cloud of the Sensing World's everyday
-        spaces, a sensing pulse running through it
-     5  the papers' stars fly out again: the Universe on the left, the World on the right, two entrances
+     4  the 3D assets: the stars and their dust leave the clusters and settle as the things the papers sense with and
+        sense (assets.js), each turning, a scan running over it
+     5  the assets' particles go on to settle as a point cloud of the Sensing World's everyday spaces, a sensing
+        pulse running through it
+     6  the papers' stars fly out again: the Universe on the left, the World on the right, two entrances
    One classic script, no modules, no network, no picture files: it opens from a zip by double-click (file://).
    The papers come from intro-data.js (tools/landing/build-data.mjs writes it from the knowledge base).
    For checks: S2S_INTRO.freeze(p, t) draws the scene at scroll progress p (0..1) and time t; unfreeze() lets go. */
@@ -17,7 +19,7 @@
   var root = document.documentElement;
   var $ = function (id) { return document.getElementById(id); };
   var stage = $("stage"), track = $("track"), canvas = $("gl"), labels = $("labels");
-  var capHero = $("cap-hero"), capUni = $("cap-uni"), capWorld = $("cap-world"), gates = $("gates");
+  var capHero = $("cap-hero"), capUni = $("cap-uni"), capAssets = $("cap-assets"), capWorld = $("cap-world"), gates = $("gates");
   var API = (window.S2S_INTRO = { ready: false, live: false, error: null, p: 0, frames: 0 });
 
   // where the entrances lead: the site's own pages, or what the page sets before this script (a preview)
@@ -35,7 +37,7 @@
   if (DATA && DATA.counts && !reduce) {
     try { gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, powerPreference: "high-performance" }); } catch (e) { gl = null; }
   }
-  if (!gl) { API.ready = true; return; } // the words and the two entrances stay, in the page's flow
+  if (!gl) { API.ready = true; root.classList.remove("boot"); if (window.S2S_ENTRANCE) window.S2S_ENTRANCE.ready(); return; } // the words and the two entrances stay, in the page's flow
 
   // ---------------------------------------------------------------- small maths
   var TAU = Math.PI * 2;
@@ -49,14 +51,21 @@
   function hex(c) { return [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255]; }
 
   // the story's parts along the scroll (0..1)
-  var T = { dolly: [0, 0.38], fly: [0.38, 0.6], burst: [0.68, 0.87], split: [0.9, 1.0] };
+  var T = { dolly: [0, 0.33], fly: [0.33, 0.52], assets: [0.57, 0.7], burst: [0.75, 0.89], split: [0.91, 1.0] };
+  // past it (of the whole scroll): the five steps lit in turn, the authors' check, the way in
+  var STORY = 0.64, HOW = [0.665, 0.84], BADGE = [0.86, 0.9, 0.93], GO = [0.945, 0.985];
   var FLY_DUR = 0.42;
 
   // ---------------------------------------------------------------- the papers
-  // the galaxies' colours, as the LLAP page's flight (night sky), and darker ones for a white sheet
+  // the galaxies' colours, as the per-paper page's flight (night sky), and darker ones for a white sheet
   var MOD_NIGHT = { RF: "#6b98ff", Acoustic: "#d9f272", Optical: "#ff8a5b", Electric: "#c7a2ff", Mechanical: "#aab5c7", Magnetic: "#f0c674" };
   var MOD_SHEET = { RF: "#2c5fd6", Acoustic: "#6a8a00", Optical: "#d6501f", Electric: "#7a4ccc", Mechanical: "#5a677d", Magnetic: "#b07c08" };
   var MODS = DATA.mods, COUNTS = DATA.counts, HEROES = DATA.heroes || [];
+  // this simulation's paper (the opening of one simulation, Sense2Sim kit): the middle sheet of the first three, and its
+  // star in the Universe, named and lit; window.S2S_PAPER = { title, short, g, i } set by the page
+  var PAPER = window.S2S_PAPER || null;
+  var STAR = !!(PAPER && PAPER.g != null && PAPER.i != null); // its star, where the page knows which one it is
+  if (PAPER && HEROES.length) { HEROES = HEROES.slice(); HEROES[0] = { g: STAR ? PAPER.g : HEROES[0].g, i: STAR ? PAPER.i : HEROES[0].i, title: PAPER.title }; }
   var N = 0, OFF = [];
   COUNTS.forEach(function (n) { OFF.push(N); N += n; });
   // the sheets that carry a title ([paper, title]: a general, made-up one, no paper's own) and each paper's short name
@@ -75,7 +84,7 @@
   }
 
   // the universe: each cluster round an ellipse, its size by its count; its papers on a spiral, the oldest at the
-  // heart (the LLAP page's uniBuild, in units of 840 px; upright on a narrow screen)
+  // heart (the per-paper page's uniBuild, in units of 840 px; upright on a narrow screen)
   function layoutStars(portrait) {
     var rx = portrait ? 0.4 : 640 / 840, ry = portrait ? 0.86 : 250 / 840;
     var pos = new Float32Array(N * 2), gal = [];
@@ -251,7 +260,7 @@
   // ---------------------------------------------------------------- the particles
   // One paper is CH particles: the first is its star, the rest its dust. Each holds its place in the universe, on
   // the wall and in the world.
-  var CH = 30, M = N * CH, STRIDE = 19;
+  var CH = 30, M = N * CH, STRIDE = 23;
   var buf = new Float32Array(M * STRIDE);
   var starsNow = null, portraitNow = null;
   function fillParticles() {
@@ -266,6 +275,12 @@
     wi.sort(by0); pi.sort(by0);
     var toWorld = new Int32Array(M);
     for (var c = 0; c < M; c++) toWorld[pi[c][1]] = wi[c][1];
+    // which asset point: the assets' columns from left to right, as the stars (assets.js; six columns wide)
+    var AS = window.S2S_ASSETS, asset = AS ? AS.build(M, rng(21)) : new Float32Array(M * 4), ai = [];
+    for (var e = 0; e < M; e++) ai.push([(asset[e * 4 + 3] % 6) * 10 + asset[e * 4] * 3 + (R() - 0.5) * 5, e]);
+    ai.sort(by0);
+    var toAsset = new Int32Array(M);
+    for (var c2 = 0; c2 < M; c2++) toAsset[pi[c2][1]] = ai[c2][1];
     for (var m = 0; m < M; m++) {
       var k = m % N, ch = Math.floor(m / N), o = m * STRIDE, cell = wall.cellOf[k], hero = wall.heroOf[k];
       var g = 0; while (g < 6 && k >= OFF[g] + COUNTS[g]) g++;
@@ -276,6 +291,7 @@
       buf[o + 8] = h1; buf[o + 9] = h2; buf[o + 10] = ch ? h3 : HH[k]; buf[o + 11] = h4;
       buf[o + 12] = g; buf[o + 13] = ch; buf[o + 14] = (0.5 * cell.d) / wall.maxD + 0.08 * HH[k]; buf[o + 15] = 4.2 + 6.5 * HZ[k];
       buf[o + 16] = hero; buf[o + 17] = cell.d; buf[o + 18] = cell.d < 0.01 ? 0 : cell.d < 1 ? 0.06 * Math.sign(cell.dx) : (HH[k] - 0.5) * 0.05;
+      var av = toAsset[m] * 4; buf[o + 19] = asset[av]; buf[o + 20] = asset[av + 1]; buf[o + 21] = asset[av + 2]; buf[o + 22] = asset[av + 3]; // 19 the asset's point and its slot
     }
   }
   function writeStars(portrait) {
@@ -283,7 +299,7 @@
     for (var m = 0; m < M; m++) { var k = m % N, o = m * STRIDE; buf[o] = starsNow.pos[k * 2]; buf[o + 1] = starsNow.pos[k * 2 + 1]; }
     slotLists();
   }
-  // the names shown by the stars: twelve labels, each with a part of one galaxy to itself (the galaxy cut like a
+  // the names shown by the stars: twelve labels, each with a part of one cluster to itself (the cluster cut like a
   // cake into as many parts as it has labels; not its heart, where the stars crowd, nor above its own name)
   var SLOTS = 12, SLOT_GAL = [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 0, 0], slotStars = [];
   function slotLists() {
@@ -299,7 +315,12 @@
       }
       return out;
     });
+    // the hub (window.S2S_HUB: the papers that have a simulator): in each cluster its first label names only those
+    // papers, in turn, lit as a paper's own star is on its opening
+    if (HUB.length) SLOT_GAL.forEach(function (g, j) { var mine = HUB.filter(function (k) { return k >= OFF[g] && k < OFF[g] + COUNTS[g]; }); if (nth[j] === 0 && mine.length) slotStars[j] = mine; });
   }
+  var HUB = [];
+  (window.S2S_HUB || []).forEach(function (h) { if (h.g == null || h.i == null || h.g >= COUNTS.length || h.i >= COUNTS[h.g]) return; var k = OFF[h.g] + h.i; NAMES[k] = h.short; HUB.push(k); });
 
   // ---------------------------------------------------------------- the front sheets, drawn once
   // A sheet in the look of a conference paper's first page: a title, shapes where its authors stand, then two
@@ -574,6 +595,8 @@
 
   var VS_POINT = HEAD + "\n" + [
     "uniform int uHi[12]; uniform float uHiA[12];",
+    "layout(location=7) in vec4 aAsset;",
+    "uniform float uA; uniform vec2 uAC; uniform vec2 uACell; uniform float uAS; uniform float uACols; uniform float uARows;",
     "out vec3 vCol; out float vA;",
     "void main(){",
     "  float star = aInfo.y < .5 ? 1. : 0.;",
@@ -587,6 +610,16 @@
     "  float side = aRnd.z < .5 ? -1. : 1.;",
     "  vec2 pos = flight(pp, pu, e, side);",
     // to the world: each particle in its own time, the middle of the universe first
+    // to the assets: each particle in its own time, the left columns first; each asset turning, spun into place
+    "  float ta = clamp((uA - aRnd.w * .22 - mod(aAsset.w, uACols) / uACols * .16) / .62, 0., 1.), ea = easeIO(ta);",
+    "  vec2 acr = vec2(mod(aAsset.w, uACols), floor(aAsset.w / uACols + .001));",
+    "  vec2 ac = uAC + (acr - (vec2(uACols, uARows) - 1.) * .5) * uACell;",
+    "  float ya = uTime * .42 + aAsset.w * .9 + (1. - ea) * 2.4, ca = cos(ya), sa = sin(ya);",
+    "  vec3 qa = vec3(aAsset.x * ca + aAsset.z * sa, aAsset.y, -aAsset.x * sa + aAsset.z * ca);",
+    "  float upa = qa.y * .95 - qa.z * .31, depa = qa.y * .31 + qa.z * .95;",
+    "  vec2 pAs = ac + vec2(qa.x, -upa) * uAS / (1. - depa * .12);",
+    "  vec2 dA = pAs - pos;",
+    "  vec2 pBase = mix(pos, pAs, ea) + vec2(-dA.y, dA.x) * (.16 * side) * sin(3.14159265 * ea);",
     "  float bd = aRnd.w * .28 + clamp(length(aStar), 0., 1.) * .17;",
     "  float tb = clamp((uB - bd) / .55, 0., 1.), eb = easeIO(tb);",
     "  float cy = cos(uYaw), sy = sin(uYaw);",
@@ -599,7 +632,13 @@
     "  float back = star * easeIO(clamp((uS - aRnd.y * .35) / .65, 0., 1.));",
     "  float w = eb * (1. - back);",
     "  vec2 dir = normalize(dv + vec2(.0001, .0002));",
-    "  pos = mix(pos, pw, w) + dir * uUniS * .06 * sin(3.14159265 * tb) * (1. - .5 * star) * (1. - back);",
+    "  vec2 pFrom = mix(pos, pBase, 1. - back);",
+    "  pos = mix(pFrom, pw, w) + dir * uUniS * .06 * sin(3.14159265 * tb) * (1. - .5 * star) * (1. - back);",
+    // in the assets (not yet in the world): every point alike, in its kind's colour, brighter where it faces the
+    // reader; a scan line running up each asset
+    "  float asg = ea * (1. - eb);",
+    "  float scanY = fract(uTime * .22 + aAsset.w * .137) * 2.8 - 1.4, sd = (aAsset.y - scanY) * 7.;",
+    "  float scan = exp(-sd * sd) * asg, face = clamp(depa * .5 + .5, 0., 1.);",
     "  float tw = .55 + .45 * sin(uTime * 2.3 + aRnd.x * 6.2831853);",
     "  vec3 mc = uMod[int(aInfo.x + .5)];",
     "  float hgt = clamp(aWorld.y / 5., 0., 1.);",
@@ -618,6 +657,7 @@
     "    if (uLag > 0.) { a *= (tf > 0. && tf < 1.) ? uTrail : 0.; size *= .85; }",
     // (a star whose name is shown just now shines out)
     "    float hi = 0.; if (uLag <= 0.) { for (int i = 0; i < 12; i++) { if (gl_VertexID == uHi[i]) hi = max(hi, uHiA[i]); } }",
+    "    hi *= 1. - asg;",
     "    size *= 1. + 1.5 * hi; a = mix(a, max(a, 1.35), hi); col = mix(col, vec3(1.), .35 * hi);",
     "    a *= 1. + .8 * pulse * w;",
     "  } else {",
@@ -627,6 +667,8 @@
     "    col = mix(mc, lidar, smoothstep(.1, .75, tb));",
     "    a *= 1. + 1.6 * pulse; size += 1.3 * pulse;",
     "  }",
+    "  if (asg > 0.) { float aa = (.22 + .4 * face) * (uLag > 0. ? 0. : 1.); a = mix(a, aa, asg); size = mix(size, (1.5 + .9 * face) * uStarK + 1.6 * scan, asg);",
+    "    col = mix(col, mix(mc * (.8 + .4 * face), vec3(1.), .04 + .75 * scan / max(asg, .001)), asg); a += 1.1 * scan; }",
     "  vCol = col; vA = a;",
     "  gl_PointSize = max(size * uDpr, 1.);",
     "  gl_Position = a > .003 ? clipOf(pos, 0.) : vec4(2., 2., 2., 1.);",
@@ -664,12 +706,12 @@
   var W = 1, H = 1, dpr = 1, heroBottom = 200, bandBottom = 200;
   var mediaUni = $("gate-uni").querySelector(".gate-media"), mediaWorld = $("gate-world").querySelector(".gate-media");
   var textUni = $("gate-uni").querySelector(".gate-text"), textWorld = $("gate-world").querySelector(".gate-text");
-  var galLabels = [], starLabels = [], hiK = new Int32Array(SLOTS).fill(-1), hiA = new Float32Array(SLOTS);
+  var galLabels = [], starLabels = [], assetLabels = [], hiK = new Int32Array(SLOTS).fill(-1), hiA = new Float32Array(SLOTS);
 
   function bindParticles(divisor) {
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     var off = 0;
-    [[0, 2], [1, 3], [2, 3], [3, 4], [4, 4], [5, 3]].forEach(function (a) {
+    [[0, 2], [1, 3], [2, 3], [3, 4], [4, 4], [5, 3], [7, 4]].forEach(function (a) {
       gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, STRIDE * 4, off * 4); gl.vertexAttribDivisor(a[0], divisor); off += a[1];
     });
   }
@@ -684,8 +726,9 @@
     gl.enableVertexAttribArray(6); gl.vertexAttribPointer(6, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(6, 0);
     gl.bindVertexArray(null);
     atlas = makeAtlas(); heads = makeHeads();
-    // the names drawn in the scene: each galaxy's, and a few papers' at a time, by their stars
+    // the names drawn in the scene: each cluster's, and a few papers' at a time, by their stars
     MODS.forEach(function (m, g) { var el = document.createElement("span"); el.className = "glabel"; el.textContent = m; el.style.color = MOD_NIGHT[m] || "#9ba8bb"; labels.appendChild(el); galLabels.push({ el: el, g: g }); });
+    (window.S2S_ASSETS ? window.S2S_ASSETS.names : []).forEach(function (nm) { var el = document.createElement("span"); el.className = "alabel"; el.textContent = nm; labels.appendChild(el); assetLabels.push({ el: el, w: 0 }); });
     for (var sl = 0; sl < SLOTS; sl++) { var se = document.createElement("span"); se.className = "slabel"; labels.appendChild(se); starLabels.push({ el: se, c: null, k: -1, w: 0, h: 0 }); }
   }
 
@@ -695,7 +738,7 @@
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     heroBottom = capHero.offsetTop + capHero.offsetHeight;
-    bandBottom = Math.max(capUni.offsetTop + capUni.offsetHeight, capWorld.offsetTop + capWorld.offsetHeight) + 14;
+    bandBottom = Math.max(capUni.offsetTop + capUni.offsetHeight, capAssets.offsetTop + capAssets.offsetHeight, capWorld.offsetTop + capWorld.offsetHeight) + 14;
     var portrait = W < H * 0.9;
     if (portrait !== portraitNow) { writeStars(portrait); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf); }
   }
@@ -726,7 +769,8 @@
     mx += (mxT - mx) * (1 - Math.exp(-dt * 4)); my += (myT - my) * (1 - Math.exp(-dt * 4));
     API.p = p; API.frames++;
 
-    var d = smooth(seg(p, T.dolly[0], T.dolly[1])), f = seg(p, T.fly[0], T.fly[1]), b = seg(p, T.burst[0], T.burst[1]), s = seg(p, T.split[0], T.split[1]), es = easeIO(s);
+    var P = p; p = Math.min(1, P / STORY); // the Universe page's own story runs to STORY of the scroll; then the steps of how it works
+    var d = smooth(seg(p, T.dolly[0], T.dolly[1])), f = seg(p, T.fly[0], T.fly[1]), a = seg(p, T.assets[0], T.assets[1]), b = seg(p, T.burst[0], T.burst[1]), s = seg(p, T.split[0], T.split[1]), es = easeIO(s);
 
     // the papers' camera: from three sheets under the title to the whole wall
     var aspect = W / H, focal = H / 2 / Math.tan((20 * Math.PI) / 180);
@@ -754,7 +798,8 @@
 
     // the words, each in its own time
     show(capHero, 1 - seg(p, 0.012, 0.05), -18);
-    show(capUni, seg(f, 0.84, 1) * (1 - seg(b, 0, 0.12)), 18);
+    show(capUni, seg(f, 0.84, 1) * (1 - seg(a, 0, 0.12)), 18);
+    show(capAssets, seg(a, 0.84, 1) * (1 - seg(b, 0, 0.12)), 18);
     show(capWorld, seg(b, 0.82, 1) * (1 - seg(s, 0, 0.25)), 18);
     // (the entrances' frames first; their words only once the scene has left the place where they stand)
     show(gates, seg(s, 0.45, 1), 0);
@@ -763,7 +808,17 @@
       textUni._t = tk;
       [textUni, textWorld].forEach(function (el) { el.style.opacity = gt.toFixed(3); el.style.transform = "translate3d(0," + ((1 - gt) * 16).toFixed(1) + "px,0)"; });
     }
-    var la = seg(f, 0.88, 1) * (1 - seg(b, 0, 0.1));
+    var la = seg(f, 0.88, 1) * (1 - seg(a, 0, 0.1));
+    // the assets: a grid in the band under the words, six across (three on a narrow screen); each named under it
+    var aCols = W < H * 0.9 ? 3 : 6, aRows = Math.ceil(12 / aCols), aTop = bandBottom, aBot = H - 18;
+    var aCh = (aBot - aTop) / aRows, aCw = Math.min((W * 0.94) / aCols, aCh * 1.5), aS = Math.min(aCw, aCh) * 0.3, aC = [W / 2, (aTop + aBot) / 2 - aCh * 0.06];
+    var aLa = smooth(seg(a, 0.72, 1)) * (1 - seg(b, 0, 0.12));
+    assetLabels.forEach(function (L, j) {
+      if (aLa < 0.002) return place(L.el, 0, 0, 0);
+      var cx = aC[0] + ((j % aCols) - (aCols - 1) / 2) * aCw, cy = aC[1] + (Math.floor(j / aCols) - (aRows - 1) / 2) * aCh;
+      if (!L.w) L.w = L.el.offsetWidth;
+      place(L.el, cx - L.w / 2, cy + aS * 1.42, aLa * 0.95);
+    });
     var nameRects = [];
     galLabels.forEach(function (L) {
       var q = S.gal[L.g]; if (!q.n) return place(L.el, 0, 0, 0);
@@ -772,12 +827,22 @@
       nameRects.push([gx - 8, gy - 6, gx + gw + 8, gy + L.el.offsetHeight + 6]);
     });
     // the papers' names: as the stars twinkle, a few shine out in turn and show whose they are. Each label has its
-    // own part of one galaxy (slotLists) and takes a new star there every few seconds: which one follows from the
+    // own part of one cluster (slotLists) and takes a new star there every few seconds: which one follows from the
     // time alone, so a still at one time is always the same. A name stands beside its star, on the side away from
-    // its galaxy's heart, never on a galaxy's name; where two names would still meet, the later one waits.
+    // its cluster's heart, never on a cluster's name; where two names would still meet, the later one waits.
     var nShow = la > 0.001 ? (W < 700 ? 6 : SLOTS) : 0, TURN = 3.6, shown = [];
     function meet(r1, r2) { return r1[0] < r2[2] && r2[0] < r1[2] && r1[1] < r2[3] && r2[1] < r1[3]; }
     starLabels.forEach(function (L, j) {
+      if (j === 0 && PAPER && STAR) { // this simulation's paper: its star named and lit while the Universe is shown, then in its box
+        var kP = OFF[PAPER.g] + PAPER.i, aP = Math.max(la, 0);
+        var sxp = uniC[0] + S.pos[kP * 2] * uniS, syp = uniC[1] + S.pos[kP * 2 + 1] * uniS;
+        if (L.k !== kP) { L.k = kP; L.el.textContent = (PAPER.short || "this paper") + " · this paper"; L.el.classList.add("me"); L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; }
+        var lit = Math.max(aP, HOWLIT[1] || 0);
+        // in its box (the “how it works” view), the star alone is lit and its name is not shown (the owner, 2026-11-24, a paper:
+        // “这个论文在很左边，所以这个this paper就截断了…在这个视图下，就不用显示this paper了，星系就行”)
+        place(L.el, sxp + 14, syp - L.h / 2, s > 0.3 ? 0 : aP);
+        hiK[0] = kP; hiA[0] = Math.max(lit, 0.35 * seg(p, 0.6, 0.66)); return;
+      }
       var list = slotStars[j] || [];
       if (j >= nShow || !list.length) { hiK[j] = -1; hiA[j] = 0; if (L.c !== null) { L.c = null; place(L.el, 0, 0, 0); } return; }
       var tt = t / TURN + j / SLOTS, c = Math.floor(tt), ph = tt - c, heart = S.gal[SLOT_GAL[j]].x;
@@ -792,7 +857,7 @@
         L.c = c;
         for (var tr = 0; tr < 6; tr++) {
           L.k = list[Math.floor(hash2(c, j + 97 * tr) * list.length) % list.length];
-          L.el.textContent = NAMES[L.k]; L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;
+          L.el.textContent = NAMES[L.k]; L.el.classList.toggle("me", HUB.indexOf(L.k) >= 0); L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;
           var r0 = spot(L.k);
           if (!nameRects.some(function (g) { return meet(g, r0); })) break;
         }
@@ -816,6 +881,7 @@
       gl.uniform2f(u.uWorldC, worldC[0], worldC[1]); gl.uniform1f(u.uWorldS, worldS); gl.uniform1f(u.uDens, clamp(worldS / 30, 0.3, 1.35));
       gl.uniform1f(u.uYaw, 0.6 + t * 0.045 + p * 1.4); gl.uniform1f(u.uTilt, 0.5);
       gl.uniform3fv(u.uMod, colNight);
+      gl.uniform1f(u.uA, a); gl.uniform2f(u.uAC, aC[0], aC[1]); gl.uniform2f(u.uACell, aCw, aCh); gl.uniform1f(u.uAS, aS); gl.uniform1f(u.uACols, aCols); gl.uniform1f(u.uARows, aRows);
       return u;
     }
     if (f < 1) {
@@ -837,11 +903,102 @@
       gl.drawArrays(gl.POINTS, 0, M);
     }
     gl.bindVertexArray(null);
+    after(P, t, s, la);
+    p = P;
   }
+
+  // ---------------------------------------------------------------- after the Universe page's story
+  var HOWLIT = [0, 0, 0, 0, 0], howNodes = [].slice.call(document.querySelectorAll(".hnode")), flow = $("howflow"), wires = [], sparks = [];
+  var SC = (PAPER && PAPER.scores) || {}, medal3 = null, medalOn = false, MEDAL = [+SC.a || 0, +SC.q || 0];
+  var capBadge = $("cap-badge"), capGo = $("cap-go"), howHead = document.querySelector(".howhead"), others = [].slice.call(document.querySelectorAll(".hnode:not(.gate) .htext, .hnode:not(.gate) .hmedia"));
+  var LINKS_HOW = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4]]; // what feeds what (the paper; 1 Universe; 2 3D assets; 3 World; 4 the simulator)
+  function layWires() {
+    if (!flow) return;
+    var g = flow.getBoundingClientRect(); if (!g.width) return;
+    var box = function (n) { var el = howNodes[n].querySelector(".hmedia, .gate-media") || howNodes[n], r = el.getBoundingClientRect(); return { l: r.left - g.left, r: r.right - g.left, t: r.top - g.top, b: r.bottom - g.top, cx: (r.left + r.right) / 2 - g.left, cy: (r.top + r.bottom) / 2 - g.top }; };
+    var defs = '<defs><linearGradient id="wireg" x1="0" x2="1"><stop offset="0" stop-color="#d9f272"/><stop offset="1" stop-color="#9fc1ff"/></linearGradient></defs>';
+    wires = LINKS_HOW.map(function (ab) {
+      var A = box(ab[0]), B = box(ab[1]), x1, y1, x2, y2;
+      if (ab[0] === 2 && ab[1] === 3) { x1 = A.cx; y1 = A.b + 4; x2 = B.cx; y2 = B.t - 4; return { ab: ab, d: "M" + x1 + " " + y1 + " L" + x2 + " " + y2 }; }
+      x1 = A.r + 6; y1 = A.cy; x2 = B.l - 8; y2 = B.cy; var mxw = (x1 + x2) / 2;
+      return { ab: ab, d: "M" + x1.toFixed(1) + " " + y1.toFixed(1) + " C" + mxw.toFixed(1) + " " + y1.toFixed(1) + ", " + mxw.toFixed(1) + " " + y2.toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1) };
+    });
+    flow.innerHTML = defs + wires.map(function (w, i) { return '<path class="wire" data-w="' + i + '" d="' + w.d + '"/>'; }).join("") + wires.map(function (w, i) { return '<circle class="spark" data-s="' + i + '" r="2.6" cx="0" cy="0" opacity="0"/>'; }).join("");
+    wires.forEach(function (w, i) { w.el = flow.querySelector('[data-w="' + i + '"]'); w.sp = flow.querySelector('[data-s="' + i + '"]'); w.len = w.el.getTotalLength(); });
+  }
+  window.addEventListener("resize", function () { setTimeout(layWires, 60); });
+  function after(P, t, s, la) {
+    // the five steps lit in turn: the paper, the Universe, the 3D assets, the World, the simulator
+    var hw = seg(P, HOW[0], HOW[1]);
+    for (var n = 0; n < 5; n++) HOWLIT[n] = smooth(seg(hw, n / 5, n / 5 + 0.16));
+    if (!wires.length && s > 0.5) layWires();
+    var shown = seg(s, 0.45, 1);
+    var gt = smooth(seg(s, 0.72, 1));
+    others.forEach(function (el) { el.style.opacity = (gt * (el.classList.contains("htext") ? 1 : 1)).toFixed(3); });
+    if (howHead) { howHead.style.opacity = gt.toFixed(3); }
+    howNodes.forEach(function (el, n) { var on = hw > 0 ? HOWLIT[n] : 1; el.classList.toggle("dim", hw > 0 && on < 0.5); el.classList.toggle("lit", hw > 0 && on >= 0.5 && n === Math.min(4, Math.floor(hw * 5))); });
+    wires.forEach(function (w, i) {
+      var a = w.ab, on = Math.min(HOWLIT[a[0]], HOWLIT[a[1]]) * gt;
+      w.el.classList.toggle("on", on > 0.5); w.el.style.opacity = (0.35 + 0.65 * on).toFixed(3);
+      var u = ((t * 0.32 + i * 0.17) % 1), pt = w.el.getPointAtLength(u * w.len);
+      w.sp.setAttribute("cx", pt.x.toFixed(1)); w.sp.setAttribute("cy", pt.y.toFixed(1)); w.sp.setAttribute("opacity", (on * Math.sin(Math.PI * u)).toFixed(3));
+    });
+    // the authors' check, then the way in, each over the night with the scene dimmed under it
+    var ba = !capBadge || (PAPER && PAPER.scored === false) ? 0 : seg(P, BADGE[0], BADGE[1]) * (1 - seg(P, BADGE[2], GO[0]));
+    var ga = seg(P, GO[0], GO[1]);
+    if (capBadge) show(capBadge, ba, 18); show(capGo, ga, 18);
+    // the medal grows to its scores each time the check comes into view
+    // (the simulator's own medal in 3-D, js/author.js: made afresh each time, so it spins in again; the numbers count up)
+    if (ba > 0.3 && !medalOn) { medalOn = true;
+      if (medal3) { medal3.stop(); medal3 = null; }
+      if (window.S2S_MEDAL3D && $("medal")) medal3 = window.S2S_MEDAL3D($("medal"), MEDAL[0], MEDAL[1], SC.who || "The paper's authors", SC.date || "");
+      var t0 = performance.now(); (function count(now) { var e = Math.min(1, (now - t0) / 1800), k = 1 - Math.pow(1 - e, 3); $("sa").textContent = MEDAL[0] ? (MEDAL[0] * k).toFixed(1) : "N/A"; $("sq").textContent = MEDAL[1] ? (MEDAL[1] * k).toFixed(1) : "N/A"; if (e < 1 && medalOn) requestAnimationFrame(count); })(t0); }
+    else if (ba < 0.05 && medalOn) { medalOn = false; }
+    var dimA = Math.max(0.06, 1 - 1.25 * Math.max(ba, ga));
+    canvas.style.opacity = dimA.toFixed(3); labels.style.opacity = dimA.toFixed(3); gates.style.filter = dimA < 0.999 ? "opacity(" + dimA.toFixed(3) + ")" : "";
+  }
+  // The stops (the owner, 2026-11-22: “每一页之间有严格一点的吸附感，现在很容易滑动到下一页”): the story rests only on these;
+  // →/Space or ← go one stop, and a scroll let go anywhere between stops is brought to the nearest one.
+  // (each of the five steps of how it works a stop of its own, where its node is fully lit: HOW, a fifth of it each)
+  // (the story's stops, of the whole scroll: the title, the wall, all the papers, the Universe, the 3D assets, the World; then how it works)
+  var STOPS = [0, 0.115, 0.237, 0.349, 0.458, 0.573, 0.655].concat([0, 1, 2, 3, 4].map(function (n) { return HOW[0] + (HOW[1] - HOW[0]) * (0.2 * n + 0.17); }), !capBadge || (PAPER && PAPER.scored === false) ? [] : [0.895], [0.98]);
+  // back from the simulator (its first page, its end's “Start from the beginning”: js/feedback.js, opening): #how, how it works whole
+  // a new entry starts at the top: the browser does not put back where the last visit stood (#how aside)
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  if (location.hash !== "#how") window.scrollTo(0, 0);
+  window.addEventListener("load", function () { if (location.hash === "#how") setTimeout(function () { stopAt = 6; window.scrollTo(0, Math.round(STOPS[6] * lenNow())); }, 60); });
+  var stopAt = 0, lockUntil = 0, snapT = 0;
+  function lenNow() { var r = track.getBoundingClientRect(); return r.height - H - (parseFloat(getComputedStyle(track).paddingTop) || 0); }
+  function goStop(i) { stopAt = clamp(i, 0, STOPS.length - 1); lockUntil = performance.now() + 900; window.scrollTo({ top: Math.round(STOPS[stopAt] * lenNow()), behavior: reduce ? "auto" : "smooth" }); }
+  function nearest() { var q = scrollTarget(), best = 0; STOPS.forEach(function (v, i) { if (Math.abs(v - q) < Math.abs(STOPS[best] - q)) best = i; }); return best; }
+  function past() { return track.getBoundingClientRect().bottom < window.innerHeight - 4; } // (the hub: its papers, under the story)
+  function step(dir) {
+    if (dir > 0 && stopAt === STOPS.length - 1) { var g = $("go"); if (g) g.click(); return; }
+    goStop(stopAt + dir);
+  }
+  // the wheel and a swipe scroll as on the Universe's own page (the owner, 2026-11-22: “调节成和线上universe一样的感觉”):
+  // free, eased by the scene; once the reader stops, the page settles on the nearest stop
+  window.addEventListener("scroll", function () { clearTimeout(snapT); snapT = setTimeout(function () { if (performance.now() < lockUntil || past()) return; var i = nearest(); if (Math.abs(STOPS[i] - scrollTarget()) > 0.003) goStop(i); else stopAt = i; }, 600); }, { passive: true });
+  window.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var fwd = e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp";
+    if (!fwd && !back) return;
+    if (past() && !(back && window.scrollY <= track.offsetTop + track.offsetHeight - window.innerHeight + 8)) return;
+    e.preventDefault(); if (performance.now() < lockUntil) return; stopAt = nearest(); step(fwd ? 1 : -1);
+  });
 
   try {
     setup();
     root.classList.add("live");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("boot"); if (window.S2S_ENTRANCE) window.S2S_ENTRANCE.ready(); }); }); // (shown once the scene has drawn; the entrance leaves then)
+    // the simulator fetched while the reader is here (its page as the way in names it, its parts, the 3-D library), a
+    // little at a time once the scene runs, so the opening never waits for it; the browser keeps them for the way in
+    setTimeout(function preload() {
+      var go = document.getElementById("go"), list = [];
+      if (go && go.href) list.push(go.href.split("#")[0]);
+      list = list.concat(window.S2S_PRELOAD || []);
+      list.forEach(function (u, k) { setTimeout(function () { try { var l = document.createElement("link"); l.rel = "prefetch"; l.href = u; if (/\.m?js$/.test(u)) l.as = "script"; document.head.appendChild(l); } catch (e) {} }, 400 * k); });
+    }, 2500);
     measure();
     window.addEventListener("resize", measure);
     if (window.ResizeObserver) new ResizeObserver(measure).observe(stage);
@@ -853,7 +1010,7 @@
     requestAnimationFrame(function (now) { last = now; frame(now); API.ready = true; });
   } catch (err) {
     // the scene could not be made: the words and the entrances stay
-    root.classList.remove("live");
+    root.classList.remove("live"); root.classList.remove("boot"); if (window.S2S_ENTRANCE) window.S2S_ENTRANCE.ready();
     API.error = String((err && err.message) || err); API.ready = true;
     if (window.console) console.error("Sense2Sim landing:", err);
   }

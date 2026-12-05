@@ -3,14 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- the tab's icon: the SVG where a browser takes one, the picture (made from it by make-icon.mjs) elsewhere -->
-<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- the tab's icon: the pictures first (icon-64.png, icon-180.png: the S drawn from the SVG, for a browser that takes no SVG
+     icon, Safari, and a home screen's shortcut), the SVG last, which a browser that takes it uses -->
+<link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='14' y1='10' x2='50' y2='54'%3E%3Cstop offset='0' stop-color='#d9f272'/%3E%3Cstop offset='.38' stop-color='#6b98ff'/%3E%3Cstop offset='.68' stop-color='#c7a2ff'/%3E%3Cstop offset='1' stop-color='#ff8a5b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='#0d0f13'/%3E%3Cpath d='M44 21C44 9.5 20 9.5 20 22C20 34 44 30 44 42C44 54.5 20 54.5 20 43' fill='none' stroke='url%28#g%29' stroke-width='8.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <!-- page:begin -->
 <title>Sense2Sim</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<!-- the way in: a paper drawn as the page loads (entrance.js), after the tab's icon and title, before anything drawn; intro.js says when the scene is ready -->
+<script src="entrance.js"></script>
+<script>
+// no flash of the page's plain layout before the scene (the owner, 2026-11-22: “第一页…会快速闪一下这一页”): hidden until
+// intro.js has the scene (or knows it has none); at most 2.5 s
+document.documentElement.classList.add("boot"); setTimeout(function () { document.documentElement.classList.remove("boot"); }, 2500);
+</script>
 <style>
+html.boot main, html.boot .madeby { visibility: hidden; }
 /* Layout: one pinned stage under a slim bar; the page's scroll drives one scene: three first pages,
    the wall of papers, the Sensing Universe, the Sensing World as a point cloud, then two entrances side by side.
    Words keep to a band of their own; the scene is framed clear of it. One look: the night sky. */
@@ -53,7 +62,7 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
 .cap .eyebrow { margin: 0 0 8px; max-width: none; font-size: clamp(54px, min(7vw, 11.5vh), 112px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08;
   background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
 .cap .cue { display: none; }
-#cap-uni, #cap-world { display: none; }
+#cap-uni, #cap-assets, #cap-world { display: none; }
 
 .gates { margin-top: clamp(36px, 7vh, 72px); padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
 .gate-row { display: flex; gap: clamp(16px, 2.4vw, 32px); width: min(1480px, 100%); margin: 0 auto; }
@@ -79,12 +88,12 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
 .madeby { margin: 28px auto 0; max-width: 70ch; text-align: center; color: var(--ink-3); font-size: clamp(12.5px, 1.05vw, 17px); line-height: 1.4; }
 
 /* with the scene: the stage pinned, the page's length is the story's */
-.live .track { height: 1000vh; }
+.live .track { height: 3000vh; }
 .live .stage { position: sticky; top: var(--navh); height: calc(100vh - var(--navh)); height: calc(100dvh - var(--navh)); padding: 0; overflow: hidden; }
 .live #gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .live #labels { display: block; position: absolute; inset: 0; pointer-events: none; }
 .live .cap { position: absolute; left: 0; right: 0; top: clamp(18px, 4.4vh, 52px); opacity: 0; visibility: hidden; will-change: opacity, transform; pointer-events: none; }
-.live #cap-uni, .live #cap-world { display: block; }
+.live #cap-uni, .live #cap-assets, .live #cap-world { display: block; }
 .live .cap .cue { display: inline-flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--ink-3); font-size: 16px; letter-spacing: 0.02em; }
 .live .cap .cue svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.9s ease-in-out infinite; }
 @keyframes nudge { 0%, 100% { transform: translateY(-2px); opacity: 0.55; } 50% { transform: translateY(3px); opacity: 1; } }
@@ -97,7 +106,82 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
 /* the galaxies' names, and a few papers' names at a time by their stars, drawn in the scene's own place */
 .glabel, .slabel { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; opacity: 0; }
 .glabel { font: 600 clamp(15px, 1.3vw, 23px)/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; transform-origin: 0 0; }
+.alabel { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; opacity: 0; font: 600 clamp(12px, 1vw, 17px)/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); text-shadow: 0 0 8px #000, 0 0 2px #000; }
+.slabel.me { color: var(--acoustic); font-weight: 700; text-shadow: 0 0 10px #000, 0 0 3px #000; }
 .slabel { font: 600 clamp(15px, 1.2vw, 21px)/1.1 var(--sans); letter-spacing: -0.01em; color: var(--ink); text-shadow: 0 0 6px #000, 0 0 2px #000; }
+
+/* ---- the opening of one simulation: how it works, the authors' check, the way in (Sense2Sim kit, opening mock) */
+.navgo { color: var(--ink) !important; font-weight: 600; }
+.cap .thispaper { margin-top: 20px; max-width: 60ch; font-size: clamp(18px, min(1.9vw, 3.2vh), 30px); color: var(--ink-2); }
+.cap .thispaper b { color: var(--acoustic); font-weight: 600; }
+.how .howhead { text-align: center; margin: 0 auto clamp(10px, 2.4vh, 28px); padding: 0 var(--gutter-r) 0 var(--gutter-l); }
+.how .howeye { margin: 0; font: 600 clamp(14px, 1.2vw, 19px)/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.how .howhead h2 { margin: 10px 0 0; font-weight: 600; letter-spacing: -0.03em; font-size: clamp(30px, min(4.2vw, 6.6vh), 68px); line-height: 1.08;
+  background: linear-gradient(180deg, #ffffff 30%, #b9bcc6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.howgrid { position: relative; display: grid; width: min(1560px, 100%); margin: 0 auto; gap: clamp(12px, 1.6vw, 26px) clamp(18px, 3vw, 54px);
+  grid-template-columns: 0.72fr 1.15fr 1fr 1.1fr; grid-template-rows: auto auto; grid-template-areas: "paper uni assets sim" "paper uni world sim"; align-items: center; }
+.howflow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hnode { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; transition: opacity .5s ease, filter .5s ease; }
+.hnode[data-n="0"] { grid-area: paper; } #gate-uni { grid-area: uni; } #node-assets { grid-area: assets; } #gate-world { grid-area: world; } #node-sim { grid-area: sim; }
+.how .gate-media, .hmedia { display: block; position: relative; overflow: hidden; width: 100%; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.02); }
+#gate-uni .gate-media { aspect-ratio: 4 / 5; max-height: 44vh; }
+#node-assets .hmedia, #gate-world .gate-media { aspect-ratio: 16 / 9; max-height: 18vh; }
+.hsim .hmedia { aspect-ratio: 16 / 10; max-height: 30vh; }
+.hpaper .hmedia { aspect-ratio: 0.773; max-height: 30vh; background: #f8f8f4; border-color: transparent; }
+.hsheet { position: absolute; inset: 9% 10%; display: flex; flex-direction: column; gap: 6px; }
+.hsheet b { color: #16181c; font: 700 clamp(10px, .82vw, 14px)/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; margin-bottom: 8px; }
+.hsheet i { display: block; height: 5px; border-radius: 2px; background: #c9cbd0; } .hsheet i:nth-child(3) { width: 80%; } .hsheet i:nth-child(5) { width: 64%; }
+.hsimpic img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+.hassets img { position: absolute; top: 0; left: 0; height: 100%; width: auto; max-width: none; animation: drift 38s linear infinite alternate; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100cqw)); } }
+.hassets { container-type: inline-size; background: #e9ebee !important; }
+.hassets .hcount { position: absolute; right: 10px; bottom: 10px; font: 700 clamp(13px, 1vw, 17px)/1 var(--sans); color: #ffd200; background: #10264d; padding: 6px 11px; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { .hassets img { animation: none; } }
+.hassets .dev * { fill: none; stroke: #b9c8ff; stroke-width: 2; } .hassets .dev .scr { stroke: #6b98ff; }
+.hassets .dev { filter: drop-shadow(0 0 6px rgba(107,152,255,.55)); }
+.htext { display: grid; gap: 2px; padding: 0 4px; }
+.htext em { font: 600 clamp(14px, 1.05vw, 18px)/1 var(--mono); font-style: normal; letter-spacing: .12em; color: var(--ink-3); }
+.htext strong { font-size: clamp(22px, 2.05vw, 38px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.htext > span { color: var(--ink-2); font-size: clamp(16px, 1.3vw, 22px); line-height: 1.35; }
+.hsim .htext strong { background: linear-gradient(90deg, var(--acoustic), var(--rf)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+a.hnode { cursor: pointer; } a.hnode:hover .hmedia, a.hnode:hover .gate-media, a.hnode:focus-visible .hmedia, a.hnode:focus-visible .gate-media { border-color: var(--line-2); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 0 44px rgba(159,193,255,.3); }
+a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:hover .htext strong { color: var(--link); }
+.how { pointer-events: auto; }
+/* the node lit, or pointed at: framed in the S's colours, turning (as the simulator's own cards: js/author.js, .auintro) */
+@property --hang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.hnode .hmedia::after, .hnode .gate-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+  background: conic-gradient(from var(--hang), #d9f272, #6b98ff, #c7a2ff, #ff8a5b, #d9f272);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: hturn 3.2s linear infinite; }
+.hnode.lit .hmedia::after, .hnode.lit .gate-media::after, a.hnode:hover .hmedia::after, a.hnode:hover .gate-media::after, a.hnode:focus-visible .hmedia::after, a.hnode:focus-visible .gate-media::after { opacity: 1; }
+@keyframes hturn { to { --hang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .hnode .hmedia::after, .hnode .gate-media::after { animation: none; } }
+.hnode.dim { opacity: .28; filter: saturate(.4); } .hnode.lit .hmedia, .hnode.lit .gate-media { border-color: var(--line-2); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 44px rgba(107,152,255,.22); }
+.howflow path.wire { fill: none; stroke: rgba(255,255,255,.22); stroke-width: 1.4; }
+.howflow path.wire.on { stroke: url(#wireg); stroke-width: 2; }
+.howflow circle.spark { fill: #fff; filter: drop-shadow(0 0 5px #9fc1ff); }
+/* the authors' check and the way in: words over the night, the scene dimmed under them */
+.live #cap-badge, .live #cap-go { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.capbadge p, .capgo p { font-size: clamp(18px, min(1.7vw, 3vh), 26px) !important; max-width: 52ch !important; }
+.capbadge h2, .capgo h2 { font-size: clamp(38px, min(5vw, 8vh), 80px) !important; }
+/* (text drawn by its gradient is cut at the line box: room under the descenders, g and p) */
+.cap h1, .cap h2, .how .howhead h2 { line-height: 1.16 !important; padding-bottom: .1em; }
+.capbadge .medal canvas { display: block; width: 100% !important; height: 100% !important; }
+.capbadge .medal { width: clamp(220px, 34vh, 380px); height: clamp(220px, 34vh, 380px); pointer-events: auto; position: relative; margin: 0 auto 10px; filter: drop-shadow(0 0 40px rgba(107,152,255,.4)) drop-shadow(0 0 14px rgba(217,242,114,.25)); }
+.capbadge .badgeeye { margin: 0 0 10px !important; font: 600 clamp(15px, 1.2vw, 19px)/1 var(--mono) !important; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3) !important; }
+.capbadge .scores { display: flex; justify-content: center; gap: clamp(18px, 4vw, 64px); margin: 22px auto 6px; }
+.capbadge .scores > div { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 2px 8px; min-width: 180px; text-align: left; }
+.capbadge .scores span { grid-column: 1 / -1; font: 600 clamp(14px, 1.1vw, 18px)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.capbadge .scores b { font-size: clamp(54px, 6vw, 92px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; } .capbadge .scores small { color: var(--ink-3); font-size: 18px; }
+.capbadge .scores i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); position: relative; overflow: hidden; margin-top: 8px; }
+.capbadge .scores i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); border-radius: 3px; }
+.capbadge .mocknote { font-size: 15px !important; color: #ff8a5b !important; }
+.capgo .gobtn { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; padding: 16px 30px; border-radius: 999px; font-size: clamp(18px, 1.5vw, 24px); font-weight: 600; color: #000;
+  background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 40px rgba(159,193,255,.35); pointer-events: auto; }
+.capgo .gomade { position: static !important; margin-top: 28px !important; font-size: 14px !important; color: var(--ink-3) !important; }
+.capgo .gobtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+.live .capgo { pointer-events: none; } .live .capgo .gobtn { pointer-events: auto; }
+@media (max-width: 900px) { .howgrid { grid-template-columns: 1fr 1fr; grid-template-areas: "paper uni" "assets world" "sim sim"; } .howflow { display: none; } }
 
 @media (max-width: 700px) {
   .gate-row { flex-direction: column; gap: 18px; }
@@ -110,14 +194,42 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
   .slabel { font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .live .cap .cue svg { animation: none; } }
+
+/* ---- the hub: the thirteen papers, in the page's flow under the scene */
+.papers { scroll-margin-top: var(--navh); position: relative; z-index: 1; background: var(--bg); padding: clamp(56px, 10vh, 120px) var(--gutter-r) 64px var(--gutter-l); border-top: 1px solid var(--line); }
+.phead { text-align: center; margin: 0 auto clamp(28px, 5vh, 56px); max-width: 60ch; }
+.phead .howeye { margin: 0; font: 600 clamp(14px, 1.2vw, 19px)/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.phead h2 { margin: 10px 0 0; font-weight: 600; letter-spacing: -0.03em; font-size: clamp(32px, 4.4vw, 68px); line-height: 1.16; padding-bottom: .1em; text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 30%, #b9bcc6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.phead > p:last-child { margin: 12px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.5vw, 24px); line-height: 1.4; text-wrap: balance; }
+.pgroup { width: min(1480px, 100%); margin: 0 auto clamp(28px, 4vh, 48px); }
+.pgroup h3 { margin: 0 0 14px; padding: 0 4px; font: 600 clamp(14px, 1.1vw, 18px)/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mc); }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.pcard { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--card); overflow: hidden;
+  transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
+.pcard:hover, .pcard:focus-visible { border-color: color-mix(in srgb, var(--mc) 70%, transparent); box-shadow: 0 0 44px color-mix(in srgb, var(--mc) 30%, transparent); transform: translateY(-3px); }
+.pimg { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0d1422; border-bottom: 1px solid var(--line); }
+.pimg img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.pcard:hover .pimg img { transform: scale(1.04); }
+.ptext { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; }
+.ptext strong { font-size: clamp(22px, 1.8vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.pcard:hover .ptext strong { color: var(--mc); }
+.ptext strong::after { content: " ›"; color: var(--ink-3); }
+.ptext span { color: var(--ink-2); font-size: clamp(15px, 1.1vw, 18px); line-height: 1.38; }
+.ptext em { font: 600 13px/1.3 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
+.papers .pmade { position: static; margin-top: 24px; }
+@media (max-width: 600px) { .nav .nl { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pcard, .pimg img { transition: none; } .pcard:hover { transform: none; } }
 </style>
 
 <header class="nav">
   <a class="brand" href="#top" id="brand">Sense2Sim</a>
   <!-- (the entrances open a tab of their own: this page stays where the reader left it; AmI, 2026-11-18) -->
   <nav aria-label="Entrances">
-    <a href="pages/universe/index.html" data-go="universe" target="_blank" rel="noopener">Sensing Universe</a>
-    <a href="pages/world/index.html" data-go="world" target="_blank" rel="noopener">Sensing World</a>
+    <a href="pages/universe/index.html" target="_blank" rel="noopener"><span class="nl">Sensing </span>Universe</a>
+    <a href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim_Assets/" target="_blank" rel="noopener">3D Assets</a>
+    <a href="pages/world/index.html#home" target="_blank" rel="noopener"><span class="nl">Sensing </span>World</a>
+    <a href="#papers" class="navgo">Papers ›</a>
   </nav>
 </header>
 
@@ -128,12 +240,18 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
     <section class="cap" id="cap-hero">
       <p class="eyebrow">Sense2Sim</p>
       <h1>Turning Ubiquitous and Wearable Sensing Research Into Interactive Physical Models</h1>
+      <p class="thispaper">Thirteen sensing papers, each rebuilt as a simulator you can run</p>
       <span class="cue">Scroll <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></span>
     </section>
 
     <section class="cap" id="cap-uni">
       <h2>Sensing Universe</h2>
       <p>Every paper is a star, gathered by how it senses.</p>
+    </section>
+
+    <section class="cap" id="cap-assets">
+      <h2>3D Assets</h2>
+      <p>The things inside the papers, rebuilt as 3D models. The Sensing World is built from them.</p>
     </section>
 
     <section class="cap" id="cap-world">
@@ -143,23 +261,88 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-ra
 
     <div id="labels" aria-hidden="true"></div>
 
-    <section class="gates" id="gates" aria-label="Two entrances">
-      <div class="gate-row">
-        <a class="gate" id="gate-uni" href="pages/universe/index.html" data-go="universe" target="_blank" rel="noopener">
+    <section class="gates how" id="gates" aria-label="How Sense2Sim works">
+      <div class="howhead"><p class="howeye">How Sense2Sim works</p><h2>From the whole field, to papers you can run</h2></div>
+      <div class="howgrid">
+        <svg class="howflow" id="howflow" aria-hidden="true"></svg>
+        <div class="hnode hpaper" data-n="0"><span class="hmedia hpaperpic"><span class="hsheet"><b>A sensing paper</b><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="htext"><em>The paper goes in</em><strong>A paper</strong><span>its text, its figures and its talk</span></span></div>
+        <a class="gate hnode" id="gate-uni" data-n="1" href="pages/universe/index.html" target="_blank" rel="noopener">
           <span class="gate-media"></span>
-          <span class="gate-text"><strong>Sensing Universe</strong><span>Explore the papers as a map of stars.</span></span>
+          <span class="gate-text htext"><em>1</em><strong>Sensing Universe</strong><span>The paper placed among its related research.</span></span>
         </a>
-        <a class="gate" id="gate-world" href="pages/world/index.html" data-go="world" target="_blank" rel="noopener">
+        <a class="hnode" id="node-assets" data-n="2" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim_Assets/" target="_blank" rel="noopener"><span class="hmedia hassets"><img src="img/assets.jpg" alt=""></span>
+          <span class="htext"><em>2</em><strong>Sensing 3D Assets</strong><span>Reusable 3D models of devices, sensors and people.</span></span></a>
+        <a class="gate hnode" id="gate-world" data-n="3" href="pages/world/index.html#home" target="_blank" rel="noopener">
           <span class="gate-media"></span>
-          <span class="gate-text"><strong>Sensing World</strong><span>Walk through the everyday spaces where the papers run.</span></span>
+          <span class="gate-text htext"><em>3</em><strong>Sensing World</strong><span>The places such papers work in, built with those models.</span></span>
         </a>
+        <a class="hnode hsim" id="node-sim" data-n="4" href="#papers"><span class="hmedia hsimpic"><img src="img/papers/LLAP.jpg" alt=""></span>
+          <span class="htext"><em>4</em><strong>The Simulators</strong><span>Each paper's method, run in its place with its devices.</span></span></a>
       </div>
-      <p class="madeby">The Sensing Universe and the Sensing World are generated by the Sense2Sim skill and AI agent models. AI agent models may make mistakes.</p>
+
+    </section>
+
+    <!-- the way in -->
+    <section class="cap capgo" id="cap-go">
+      <h2>Now try the papers yourself</h2>
+      <p>Thirteen papers, each rebuilt as a simulator. Every control runs the paper's own method.</p>
+      <a class="gobtn" id="go" href="#papers">See the simulators <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a>
     </section>
   </div>
 </main>
 
+<section class="papers" id="papers" aria-label="The papers">
+  <div class="phead"><p class="howeye">The papers</p><h2>Thirteen papers you can run</h2>
+    <p>Each opens its own simulator in a new tab: the paper's method, in its place, with its devices.</p></div>
+    <div class="pgroup" style="--mc: var(--acoustic)"><h3>Acoustic</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/LLAP.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>LLAP</strong><span>Device-Free Gesture Tracking Using Acoustic Signals</span><em>ACM MobiCom 2016</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-VECTOR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/VECTOR.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>VECTOR</strong><span>Velocity Based Temperature-field Monitoring with Distributed Acoustic Devices</span><em>ACM IMWUT 2022 (UbiComp)</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-WindDancer/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/WindDancer.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>WindDancer</strong><span>Understanding Acoustic Sensing under Ambient Airflow</span><em>ACM IMWUT 2025</em></span></a>
+    </div></div>
+    <div class="pgroup" style="--mc: var(--electric)"><h3>Electric</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Inkput/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Inkput.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>Inkput</strong><span>Conductive Inkjet Printed Passive 2D TrackPad for VR Interaction</span><em>ACM MobiCom 2018</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SwimHR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SwimHR.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>SwimHR</strong><span>Wearable-Free Heart Rate Monitoring for Swimmers via Water-Mediated ECG Sensing</span><em>ACM MobiCom 2026</em></span></a>
+    </div></div>
+    <div class="pgroup" style="--mc: var(--magnetic)"><h3>Magnetic</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagDesk/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagDesk.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>MagDesk</strong><span>Interactive Tabletop Workspace Based on Passive Magnetic Tracking</span><em>ACM IMWUT 2024</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagX/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagX.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>MagX</strong><span>Wearable, Untethered Hands Tracking with Passive Magnets</span><em>ACM MobiCom 2021</em></span></a>
+    </div></div>
+    <div class="pgroup" style="--mc: var(--mechanical)"><h3>Mechanical</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Seismo/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Seismo.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>Seismo</strong><span>Blood Pressure Monitoring using Built-in Smartphone Accelerometer and Camera</span><em>ACM CHI 2018</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SurfaceVibe/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SurfaceVibe.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>SurfaceVibe</strong><span>Vibration-Based Tap &amp; Swipe Tracking on Ubiquitous Surfaces</span><em>ACM/IEEE IPSN 2017</em></span></a>
+    </div></div>
+    <div class="pgroup" style="--mc: var(--optical)"><h3>Optical</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireLens/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireLens.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>MoiréLens</strong><span>Bringing Schlieren Imaging into Real-World Environments Using Moiré Patterns</span><em>ACM SenSys 2026</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireWidgets/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireWidgets.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>MoiréWidgets</strong><span>High-Precision, Passive Tangible Interfaces via Moiré Effect</span><em>ACM CHI 2024</em></span></a>
+    </div></div>
+    <div class="pgroup" style="--mc: var(--rf)"><h3>RF</h3><div class="pgrid">
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MilliMirror/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MilliMirror.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>MilliMirror</strong><span>3D Printed Reflecting Surface for Millimeter-Wave Coverage Expansion</span><em>ACM MobiCom 2022</em></span></a>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-mmVib/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/mmVib.jpg" alt="" loading="lazy"></span>
+        <span class="ptext"><strong>mmVib</strong><span>Micrometer-Level Vibration Measurement with mmWave Radar</span><em>ACM MobiCom 2020</em></span></a>
+    </div></div>
+  <p class="madeby pmade">The Sensing Universe, the Sensing World, the 3D assets and these simulators are generated by the Sense2Sim skill and AI agent models. AI agent models may make mistakes.</p>
+</section>
+
+
+<script>
+// the papers that have a simulator: their stars in intro-data.js ({ g, i }), named in the Universe (intro.js)
+window.S2S_HUB = [{"g": 1, "i": 53, "short": "LLAP"}, {"g": 1, "i": 176, "short": "VECTOR"}, {"g": 1, "i": 263, "short": "WindDancer"}, {"g": 3, "i": 58, "short": "Inkput"}, {"g": 3, "i": 135, "short": "SwimHR"}, {"g": 5, "i": 68, "short": "MagDesk"}, {"g": 5, "i": 45, "short": "MagX"}, {"g": 4, "i": 42, "short": "Seismo"}, {"g": 4, "i": 33, "short": "SurfaceVibe"}, {"g": 2, "i": 236, "short": "MoiréLens"}, {"g": 2, "i": 197, "short": "MoiréWidgets"}, {"g": 0, "i": 273, "short": "MilliMirror"}, {"g": 0, "i": 187, "short": "mmVib"}];
+</script>
 <script src="intro-data.js"></script>
+<script src="assets.js"></script>
 <script src="intro.js"></script>
 <!-- page:end -->
 </body>
