@@ -4,7 +4,8 @@ import json, re, sys, html
 src = open(sys.argv[1], encoding="utf-8").read()
 UNI = "pages/universe/index.html"; WORLD = "pages/world/index.html#home"
 ASSETS = "https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim_Assets/"
-BASE = "https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-{}/?study=1"
+# the public version of each paper (the owner, 2026-12-05: “所有这里link都改为公开版本，不用user study版本”)
+BASE = "https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-{}/"
 P = json.load(open("tools/papers.json", encoding="utf-8"))
 
 def sub(old, new, s, n=1):
@@ -196,6 +197,59 @@ VIDEO_JS = """<script>
     var e = es[es.length - 1]; seen = e.isIntersecting && e.intersectionRatio >= 0.5;
     if (seen) auto(); else hold();
   }, { threshold: [0, 0.5, 1] }).observe(v); else { seen = true; }
+  // one title, not two (the owner, 2026-12-05: “往下滑的时候，如果视频没有开，这个标题能不能直接继承给下面啊，不要显示俩”):
+  // while the cover shows, the cover's title moves down with the scroll into the title of the scene below. A copy of the
+  // scene's title flies from the cover's place to the scene's place; the two titles themselves are hidden while it flies.
+  (function () {
+    var hero = document.getElementById("cap-hero"), track = document.getElementById("track"), sec = document.getElementById("video");
+    if (!hero || !track || !sec) return;
+    var from = [cov.querySelector(".vcbrand"), cov.querySelector(".vch1"), cov.querySelector(".vctag")];
+    var to = [hero.querySelector(".eyebrow"), hero.querySelector("h1"), hero.querySelector(".thispaper")];
+    if (from.concat(to).some(function (x) { return !x; })) return;
+    var fly = document.createElement("div"); fly.className = "cap s2sfly"; fly.setAttribute("aria-hidden", "true");
+    var cl = to.map(function (x) { var c = x.cloneNode(true); c.removeAttribute("id"); fly.appendChild(c); return c; });
+    document.body.appendChild(fly);
+    var on = null, raf = 0, rest = [cov.querySelector(".vcstage"), cov.querySelector(".vcbar"), cov.querySelector(".vcchip"), document.querySelector(".vidcap")];
+    var faded = null;
+    function fade(a) {
+      var v = a >= 1 ? "" : a.toFixed(3); if (v === faded) return; faded = v;
+      rest.forEach(function (x) { if (x) { x.style.opacity = v; x.inert = a <= 0; } }); // (nothing that cannot be seen takes focus)
+    } // (the rest of the cover gives way, so the title flies over nothing)
+    function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
+    function ease(t) { return t * t * (3 - 2 * t); }
+    function set(state) { // 0: only the cover's title shows; 1: only the copy shows, in flight; 2: the scene's title shows; 3: each title stays where it is
+      if (state === on) return; on = state;
+      cov.classList.toggle("flying", state === 1 || state === 2); hero.classList.toggle("flying", state < 2); fly.classList.toggle("on", state === 1);
+    }
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, navEl = document.querySelector("header.nav");
+    function step() {
+      raf = 0;
+      // the film was opened, or the cover waits for it or offers it again: each title stays where it is
+      if (cov.classList.contains("gone") || cov.classList.contains("busy") || cov.classList.contains("again")) { fade(1); return set(3); }
+      var nav = navEl ? navEl.getBoundingClientRect().height : 48;
+      var t0 = Math.max(0, docTop(sec) - nav), t1 = docTop(track) - nav, k = t1 > t0 ? (scrollY - t0) / (t1 - t0) : 1;
+      if (still) { fade(1); return set(k < 0.5 ? 0 : 2); } // (less motion: the title changes place without a flight)
+      fade(Math.max(0, 1 - k / 0.12));
+      if (k <= 0) return set(0);
+      // (at the end the copy stays until the scene has shown its own title again: intro.js fades it in after a fast jump)
+      if (k >= 1 && !(on === 1 && (parseFloat(hero.style.opacity || "1") < 0.95 || hero.style.visibility === "hidden"))) return set(2);
+      set(1); var e = ease(Math.min(k, 1)), r = [];
+      for (var i = 0; i < 3; i++) r.push([from[i].getBoundingClientRect(), to[i].getBoundingClientRect()]); // (all reads, then all writes)
+      for (i = 0; i < 3; i++) {
+        var a = r[i][0], b = r[i][1], c = cl[i];
+        if (!b.width || !b.height) continue;
+        var sc = (a.height / b.height) * (1 - e) + e, top = a.top + (b.top - a.top) * e,
+            cx = (a.left + a.width / 2) + ((b.left + b.width / 2) - (a.left + a.width / 2)) * e;
+        c.style.width = b.width + "px";
+        c.style.transform = "translate(" + (cx - b.width * sc / 2) + "px," + top + "px) scale(" + sc + ")";
+      }
+      if (k >= 1) req();
+    }
+    function req() { if (!raf) raf = requestAnimationFrame(step); }
+    addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
+    new MutationObserver(req).observe(cov, { attributes: true, attributeFilter: ["class"] });
+    step();
+  })();
   load();
 })();
 </script>
@@ -313,6 +367,12 @@ css = '''
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
 .vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
 .vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
+/* the title that flies from the cover to the scene below (copies of the scene's title) */
+.cap.s2sfly { position: fixed !important; left: 0; right: auto; top: 0 !important; z-index: 40; margin: 0; padding: 0; pointer-events: none; opacity: 1 !important; transform: none !important; visibility: hidden !important; }
+.cap.s2sfly.on { visibility: visible !important; }
+.s2sfly > * { position: absolute; left: 0; top: 0; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; }
+.vcover.flying .vchead { visibility: hidden; }
+#cap-hero.flying > :not(.cue) { opacity: 0; } /* (not hidden from screen readers: the page keeps its h1) */
 /* the cover: the house animation behind, a film's marks on it (a chip, a large play button, the length, a player's bar) */
 .vcover { position: absolute; inset: 0; z-index: 2; cursor: pointer; overflow: hidden; background: #0b111c; transition: opacity .45s ease, visibility 0s linear 0s; }
 .vcover.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s ease, visibility 0s linear .45s; }

@@ -277,6 +277,12 @@ a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:h
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
 .vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
 .vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
+/* the title that flies from the cover to the scene below (copies of the scene's title) */
+.cap.s2sfly { position: fixed !important; left: 0; right: auto; top: 0 !important; z-index: 40; margin: 0; padding: 0; pointer-events: none; opacity: 1 !important; transform: none !important; visibility: hidden !important; }
+.cap.s2sfly.on { visibility: visible !important; }
+.s2sfly > * { position: absolute; left: 0; top: 0; margin: 0 !important; transform-origin: 0 0; box-sizing: border-box; }
+.vcover.flying .vchead { visibility: hidden; }
+#cap-hero.flying > :not(.cue) { opacity: 0; } /* (not hidden from screen readers: the page keeps its h1) */
 /* the cover: the house animation behind, a film's marks on it (a chip, a large play button, the length, a player's bar) */
 .vcover { position: absolute; inset: 0; z-index: 2; cursor: pointer; overflow: hidden; background: #0b111c; transition: opacity .45s ease, visibility 0s linear 0s; }
 .vcover.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s ease, visibility 0s linear .45s; }
@@ -453,41 +459,41 @@ a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:h
   <div class="phead"><p class="howeye">The papers</p><h2>Thirteen papers you can run</h2>
     <p>Each opens its own simulator in a new tab: the paper's method, in its place, with its devices.</p></div>
     <div class="pgroup" style="--mc: var(--acoustic); --n: 3"><h3>Acoustic</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/LLAP.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/LLAP.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>LLAP</strong><span>Device-Free Gesture Tracking Using Acoustic Signals</span><em>ACM MobiCom 2016</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-VECTOR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/VECTOR.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-VECTOR/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/VECTOR.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>VECTOR</strong><span>Velocity Based Temperature-field Monitoring with Distributed Acoustic Devices</span><em>ACM IMWUT 2022 (UbiComp)</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-WindDancer/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/WindDancer.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-WindDancer/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/WindDancer.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>WindDancer</strong><span>Understanding Acoustic Sensing under Ambient Airflow</span><em>ACM IMWUT 2025</em></span></a>
     </div></div>
     <div class="pgroup" style="--mc: var(--electric); --n: 2"><h3>Electric</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Inkput/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Inkput.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Inkput/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Inkput.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>Inkput</strong><span>Conductive Inkjet Printed Passive 2D TrackPad for VR Interaction</span><em>ACM MobiCom 2018</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SwimHR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SwimHR.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SwimHR/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SwimHR.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>SwimHR</strong><span>Wearable-Free Heart Rate Monitoring for Swimmers via Water-Mediated ECG Sensing</span><em>ACM MobiCom 2026</em></span></a>
     </div></div>
     <div class="pgroup" style="--mc: var(--magnetic); --n: 2"><h3>Magnetic</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagDesk/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagDesk.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagDesk/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagDesk.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MagDesk</strong><span>Interactive Tabletop Workspace Based on Passive Magnetic Tracking</span><em>ACM IMWUT 2024</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagX/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagX.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagX/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagX.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MagX</strong><span>Wearable, Untethered Hands Tracking with Passive Magnets</span><em>ACM MobiCom 2021</em></span></a>
     </div></div>
     <div class="pgroup" style="--mc: var(--mechanical); --n: 2"><h3>Mechanical</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Seismo/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Seismo.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Seismo/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Seismo.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>Seismo</strong><span>Blood Pressure Monitoring using Built-in Smartphone Accelerometer and Camera</span><em>ACM CHI 2018</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SurfaceVibe/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SurfaceVibe.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SurfaceVibe/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SurfaceVibe.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>SurfaceVibe</strong><span>Vibration-Based Tap &amp; Swipe Tracking on Ubiquitous Surfaces</span><em>ACM/IEEE IPSN 2017</em></span></a>
     </div></div>
     <div class="pgroup" style="--mc: var(--optical); --n: 2"><h3>Optical</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireLens/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireLens.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireLens/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireLens.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MoiréLens</strong><span>Bringing Schlieren Imaging into Real-World Environments Using Moiré Patterns</span><em>ACM SenSys 2026</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireWidgets/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireWidgets.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireWidgets/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireWidgets.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MoiréWidgets</strong><span>High-Precision, Passive Tangible Interfaces via Moiré Effect</span><em>ACM CHI 2024</em></span></a>
     </div></div>
     <div class="pgroup" style="--mc: var(--rf); --n: 2"><h3>RF</h3><div class="pgrid">
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MilliMirror/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MilliMirror.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MilliMirror/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MilliMirror.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MilliMirror</strong><span>3D Printed Reflecting Surface for Millimeter-Wave Coverage Expansion</span><em>ACM MobiCom 2022</em></span></a>
-      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-mmVib/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/mmVib.jpg" alt="" loading="lazy"></span>
+      <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-mmVib/" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/mmVib.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>mmVib</strong><span>Micrometer-Level Vibration Measurement with mmWave Radar</span><em>ACM MobiCom 2020</em></span></a>
     </div></div>
     <div class="pgroup incoming" id="incoming" style="--n: 3"><h3>More papers incoming</h3>
@@ -605,6 +611,59 @@ window.S2S_HUB = [{"g": 1, "i": 53, "short": "LLAP"}, {"g": 1, "i": 176, "short"
     var e = es[es.length - 1]; seen = e.isIntersecting && e.intersectionRatio >= 0.5;
     if (seen) auto(); else hold();
   }, { threshold: [0, 0.5, 1] }).observe(v); else { seen = true; }
+  // one title, not two (the owner, 2026-12-05: “往下滑的时候，如果视频没有开，这个标题能不能直接继承给下面啊，不要显示俩”):
+  // while the cover shows, the cover's title moves down with the scroll into the title of the scene below. A copy of the
+  // scene's title flies from the cover's place to the scene's place; the two titles themselves are hidden while it flies.
+  (function () {
+    var hero = document.getElementById("cap-hero"), track = document.getElementById("track"), sec = document.getElementById("video");
+    if (!hero || !track || !sec) return;
+    var from = [cov.querySelector(".vcbrand"), cov.querySelector(".vch1"), cov.querySelector(".vctag")];
+    var to = [hero.querySelector(".eyebrow"), hero.querySelector("h1"), hero.querySelector(".thispaper")];
+    if (from.concat(to).some(function (x) { return !x; })) return;
+    var fly = document.createElement("div"); fly.className = "cap s2sfly"; fly.setAttribute("aria-hidden", "true");
+    var cl = to.map(function (x) { var c = x.cloneNode(true); c.removeAttribute("id"); fly.appendChild(c); return c; });
+    document.body.appendChild(fly);
+    var on = null, raf = 0, rest = [cov.querySelector(".vcstage"), cov.querySelector(".vcbar"), cov.querySelector(".vcchip"), document.querySelector(".vidcap")];
+    var faded = null;
+    function fade(a) {
+      var v = a >= 1 ? "" : a.toFixed(3); if (v === faded) return; faded = v;
+      rest.forEach(function (x) { if (x) { x.style.opacity = v; x.inert = a <= 0; } }); // (nothing that cannot be seen takes focus)
+    } // (the rest of the cover gives way, so the title flies over nothing)
+    function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
+    function ease(t) { return t * t * (3 - 2 * t); }
+    function set(state) { // 0: only the cover's title shows; 1: only the copy shows, in flight; 2: the scene's title shows; 3: each title stays where it is
+      if (state === on) return; on = state;
+      cov.classList.toggle("flying", state === 1 || state === 2); hero.classList.toggle("flying", state < 2); fly.classList.toggle("on", state === 1);
+    }
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, navEl = document.querySelector("header.nav");
+    function step() {
+      raf = 0;
+      // the film was opened, or the cover waits for it or offers it again: each title stays where it is
+      if (cov.classList.contains("gone") || cov.classList.contains("busy") || cov.classList.contains("again")) { fade(1); return set(3); }
+      var nav = navEl ? navEl.getBoundingClientRect().height : 48;
+      var t0 = Math.max(0, docTop(sec) - nav), t1 = docTop(track) - nav, k = t1 > t0 ? (scrollY - t0) / (t1 - t0) : 1;
+      if (still) { fade(1); return set(k < 0.5 ? 0 : 2); } // (less motion: the title changes place without a flight)
+      fade(Math.max(0, 1 - k / 0.12));
+      if (k <= 0) return set(0);
+      // (at the end the copy stays until the scene has shown its own title again: intro.js fades it in after a fast jump)
+      if (k >= 1 && !(on === 1 && (parseFloat(hero.style.opacity || "1") < 0.95 || hero.style.visibility === "hidden"))) return set(2);
+      set(1); var e = ease(Math.min(k, 1)), r = [];
+      for (var i = 0; i < 3; i++) r.push([from[i].getBoundingClientRect(), to[i].getBoundingClientRect()]); // (all reads, then all writes)
+      for (i = 0; i < 3; i++) {
+        var a = r[i][0], b = r[i][1], c = cl[i];
+        if (!b.width || !b.height) continue;
+        var sc = (a.height / b.height) * (1 - e) + e, top = a.top + (b.top - a.top) * e,
+            cx = (a.left + a.width / 2) + ((b.left + b.width / 2) - (a.left + a.width / 2)) * e;
+        c.style.width = b.width + "px";
+        c.style.transform = "translate(" + (cx - b.width * sc / 2) + "px," + top + "px) scale(" + sc + ")";
+      }
+      if (k >= 1) req();
+    }
+    function req() { if (!raf) raf = requestAnimationFrame(step); }
+    addEventListener("scroll", req, { passive: true }); addEventListener("resize", req);
+    new MutationObserver(req).observe(cov, { attributes: true, attributeFilter: ["class"] });
+    step();
+  })();
   load();
 })();
 </script>
