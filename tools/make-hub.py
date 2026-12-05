@@ -114,14 +114,27 @@ VIDEO_JS = """<script>
   function apart() { return document.pictureInPictureElement === v || document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen; }
   function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; h.startLoad(-1); } }
   function go() {
+    if (pend) { v.src = pend; pend = null; } // (the browser's own HLS gets its list only at the first play)
     kick(); var r = v.play();
-    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; cov.classList.remove("busy"); cover(true); sync(); } });
+    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { blocked = true; idle(); cover(true); sync(); } });
   }
-  function cover(on) { cov.classList.toggle("gone", !on); cov.setAttribute("aria-hidden", on ? "false" : "true"); cov.tabIndex = on ? 0 : -1; }
-  function start(e) { if (!cov.classList.contains("gone")) { cov.classList.add("busy"); v.muted = false; held = true; if (e && e.detail === 0) v.focus(); if (ready) go(); } }
+  // the cover: while it shows, the film under it takes no focus; its label says what a click does now
+  function label() { cov.setAttribute("aria-label", cov.classList.contains("busy") ? "Loading the film" : (cov.classList.contains("again") ? "Watch again" : "Play the film") + ": Sense2Sim Demo in two minutes, with sound"); }
+  function cover(on) {
+    var had = cov.contains(document.activeElement) || cov === document.activeElement, inFilm = v === document.activeElement;
+    cov.classList.toggle("gone", !on); cov.setAttribute("aria-hidden", on ? "false" : "true"); cov.tabIndex = on ? 0 : -1; v.inert = on; label();
+    if (!on && had) v.focus(); else if (on && inFilm) cov.focus();
+  }
+  function idle() { cov.classList.remove("busy"); held = false; label(); }
+  function start() {
+    if (cov.classList.contains("gone") || cov.classList.contains("busy")) return; // (one start at a time)
+    cov.classList.add("busy"); label(); v.muted = false; if (!v.volume) v.volume = 1; held = true;
+    if (ready || h) go(); // (play() inside the click, so the browser lets the sound play; hls.js feeds it once the parts come)
+  }
+  v.inert = true;
   cov.addEventListener("click", start);
   cov.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(e); } });
-  v.addEventListener("playing", function () { cov.classList.remove("busy"); cover(false); });
+  v.addEventListener("playing", function () { cov.classList.remove("busy", "again"); cover(false); });
   function auto() { if (ready && held && entered && !document.hidden && (seen || apart()) && v.paused) go(); }
   function hold() { if (!v.paused && !apart()) { held = true; v.pause(); } }
   function sync() { snd.hidden = heard || !(v.muted || v.volume === 0) || v.paused; }
@@ -130,9 +143,10 @@ VIDEO_JS = """<script>
     var t = v.currentTime; if (!v.paused) held = true;
     if (h) { h.destroy(); h = null; window.S2S_HLS = null; }
     v.addEventListener("loadedmetadata", function () { if (t > 0.5) v.currentTime = t; }, { once: true });
-    v.src = MP4; ready = true; auto();
+    pend = null; v.src = MP4; ready = true; if (cov.classList.contains("busy")) go(); else auto();
   }
-  function native() { v.src = SRC; ready = true; auto(); }
+  var pend = null;
+  function native() { pend = SRC; ready = true; if (cov.classList.contains("busy")) go(); }
   function load() {
     var can = v.canPlayType("application/vnd.apple.mpegurl");
     if (!(window.MediaSource || window.ManagedMediaSource)) return can ? native() : toMp4();
@@ -145,7 +159,7 @@ VIDEO_JS = """<script>
       h.on(Hls.Events.ERROR, function (e, d) { if (!d.fatal) return;
         if (d.type === Hls.ErrorTypes.NETWORK_ERROR && !/manifest/i.test(d.details) && !h.s2sRetried) { h.s2sRetried = true; h.startLoad(); return; }
         toMp4(); });
-      h.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; auto(); });
+      h.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; if (cov.classList.contains("busy") && v.paused) go(); else auto(); });
       h.loadSource(SRC); h.attachMedia(v); };
     document.head.appendChild(s);
   }
@@ -154,9 +168,9 @@ VIDEO_JS = """<script>
   snd.addEventListener("click", function (e) { v.muted = false; if (!v.volume) v.volume = 1; focusFilm(e); if (v.paused) { held = true; if (ready) go(); } });
   v.addEventListener("play", function () { if (!v.muted && v.volume > 0) heard = true; if (!snd.s2sTimer) snd.s2sTimer = setTimeout(function () { snd.classList.add("mini"); }, 6000); kick(); held = false; blocked = false; b.hidden = true; sync(); });
   v.addEventListener("pause", function () { if (held || v.ended) return sync(); b.hidden = false; sync(); });
-  v.addEventListener("ended", function () { held = false; b.hidden = true; cov.classList.add("again"); cover(true); sync(); });
+  v.addEventListener("ended", function () { held = false; sync(); if (apart()) return; b.hidden = true; cov.classList.add("again"); cover(true); }); // (in full screen the player's own controls replay it)
   v.addEventListener("volumechange", function () { if (!v.muted && v.volume > 0) heard = true; sync(); });
-  v.addEventListener("error", function () { if (!mp4) toMp4(); else if (/\\.mp4$/.test(v.currentSrc)) b.hidden = false; });
+  v.addEventListener("error", function () { if (!mp4) toMp4(); else if (/\\.mp4$/.test(v.currentSrc)) { idle(); b.hidden = false; } });
   // (the owner: “这俩都做”) the first click on the playing, silent picture gives the sound, not a pause; the control bar works as usual
   v.addEventListener("click", function (e) {
     if (heard || !v.muted || v.paused || e.detail === 0 || apart()) return; var r = v.getBoundingClientRect(); if (e.clientY > r.bottom - 64) return;
@@ -253,15 +267,15 @@ css = '''
 .incard .st { grid-area: 1 / 1; opacity: 0; } .incard .st.s1 { opacity: 1; }
 /* one cycle: 9 s; the cards start a third apart; only while the section is in view (the hub's script adds .run) */
 @media (prefers-reduced-motion: no-preference) {
-:is(.incoming.run, .vcover.run) .incard .ln { animation: inDraw 9s ease-out infinite; animation-delay: calc(var(--k) * 3s + var(--d)); }
-:is(.incoming.run, .vcover.run) .incard .sheet { animation: inSheet 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
-:is(.incoming.run, .vcover.run) .incard .sim { animation: inSim 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
-:is(.incoming.run, .vcover.run) .incard .scan { animation: inScan 9s linear infinite; animation-delay: calc(var(--k) * 3s); }
-:is(.incoming.run, .vcover.run) .incard .wave { stroke-dasharray: 120 40; animation: inWave 1.2s linear infinite; }
-:is(.incoming.run, .vcover.run) .incard .dot { animation: inDot 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-:is(.incoming.run, .vcover.run) .incard .st.s1 { animation: inS1 9s infinite; animation-delay: calc(var(--k) * 3s); }
-:is(.incoming.run, .vcover.run) .incard .st.s2 { animation: inS2 9s infinite; animation-delay: calc(var(--k) * 3s); }
-:is(.incoming.run, .vcover.run) .incard .st.s3 { animation: inS3 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .ln { animation: inDraw 9s ease-out infinite; animation-delay: calc(var(--k) * 3s + var(--d)); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .sheet { animation: inSheet 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .sim { animation: inSim 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .scan { animation: inScan 9s linear infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .wave { stroke-dasharray: 120 40; animation: inWave 1.2s linear infinite; }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .dot { animation: inDot 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .st.s1 { animation: inS1 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .st.s2 { animation: inS2 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run:not(.gone)) .incard .st.s3 { animation: inS3 9s infinite; animation-delay: calc(var(--k) * 3s); }
 }
 @keyframes inDraw { 0% { stroke-dashoffset: var(--l); } 30%, 59% { stroke-dashoffset: 0; } 60%, 100% { stroke-dashoffset: var(--l); } } /* (reset while the page is hidden) */
 @keyframes inSheet { 0%, 40% { opacity: 1; transform: none; } 50% { opacity: 0; transform: translateY(-20px); } 92% { opacity: 0; } 100% { opacity: 1; } }
@@ -312,9 +326,11 @@ css = '''
 .vcover .vctrack i { position: absolute; top: -2px; width: 2px; height: 8px; background: rgba(255,255,255,.45); }
 .vcover.busy .vcplay { background: rgba(255,255,255,.12); box-shadow: none; }
 .vcover.busy .vcplay svg { display: none; }
-.vcover.busy .vcplay::after { content: ""; width: 44%; height: 44%; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; animation: vcspin .8s linear infinite; }
+.vcover.busy .vcplay::after { content: ""; width: 44%; height: 44%; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .vcover.busy .vcplay::after { animation: vcspin .8s linear infinite; } }
+@media (prefers-reduced-motion: reduce) { .vcover, .vcover.gone, .vcover .vcplay { transition: none; } .vcover:hover .vcplay { transform: none; } }
 @keyframes vcspin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: no-preference) { .vcover .vcplay { animation: sndPulse 2s ease-out infinite; } }
+@media (prefers-reduced-motion: no-preference) { .vcover:not(.busy):not(.gone) .vcplay { animation: sndPulse 2s ease-out infinite; } }
 @media (max-width: 560px) { .vcover .vcsub { display: none; } .vcover .vcbar span:not(.vctrack) { display: none; } }
 /* the sound (the owner, 2026-12-05: “现在很难找到 取消静音按钮”): first large in the middle of the film, after 6 s small
    in its corner; both in the colours of the play button, with a slow pulse */
