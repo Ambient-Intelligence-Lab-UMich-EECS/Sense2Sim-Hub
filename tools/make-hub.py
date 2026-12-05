@@ -103,7 +103,7 @@ VIDEO_JS = """<script>
 // 一个视频”; “也可以不从视频里面截，而是自己做动画，和其他跳转的动画一样”): a cover in the house animation (a paper writes
 // itself and becomes a simulator), marked as a film; a click or Enter on it plays the film with sound. The page pauses the
 // film when it is less than half in view or the tab is hidden, and goes on when it is back; a pause by the reader stays.
-// The source: hls.js (from jsdelivr), 1440p first on a large screen, automatic on a small one; the parts load only once
+// The source: hls.js (from jsdelivr), the level that fits the player on this screen first, then by bandwidth; the parts load only once
 // the film is asked for. Without MediaSource the browser's own HLS; on any failure the 720p file.
 (function () {
   var v = document.getElementById("demo"), b = document.getElementById("vidplay"), snd = document.getElementById("vidsound"), cov = document.getElementById("vcover"),
@@ -112,7 +112,16 @@ VIDEO_JS = """<script>
   var entered = !document.getElementById("s2s-enter");
   b.hidden = true;
   function apart() { return document.pictureInPictureElement === v || document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen; }
-  function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; h.startLoad(-1); } }
+  // (the owner, 2026-12-05: “能不能读用户浏览器的渲染分辨率？这个是不是也可以用来adaptive”) the first level is the smallest whose
+  // width fills the player on this screen (its width in CSS pixels times devicePixelRatio); hls.js then caps the levels to the
+  // player's size (larger in full screen) and moves between them with the measured bandwidth
+  function fit() {
+    if (!h || !h.levels || !h.levels.length) return -1;
+    var px = v.getBoundingClientRect().width * (window.devicePixelRatio || 1), i;
+    for (i = 0; i < h.levels.length; i++) if (h.levels[i].width >= px * 0.9) return i;
+    return h.levels.length - 1;
+  }
+  function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; if (h.levels && h.levels.length) h.startLevel = fit(); h.startLoad(-1); } }
   function go() {
     if (pend) { v.src = pend; pend = null; } // (the browser's own HLS gets its list only at the first play)
     kick(); var r = v.play();
@@ -154,12 +163,11 @@ VIDEO_JS = """<script>
     s.onerror = function () { can ? native() : toMp4(); };
     s.onload = function () {
       if (!window.Hls || !Hls.isSupported()) return s.onerror();
-      var big = Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 1000;
-      h = new Hls({ startLevel: big ? 1 : -1, capLevelToPlayerSize: false, maxBufferLength: 30, autoStartLoad: false }); window.S2S_HLS = h;
+      h = new Hls({ capLevelToPlayerSize: true, maxBufferLength: 30, autoStartLoad: false }); window.S2S_HLS = h;
       h.on(Hls.Events.ERROR, function (e, d) { if (!d.fatal) return;
         if (d.type === Hls.ErrorTypes.NETWORK_ERROR && !/manifest/i.test(d.details) && !h.s2sRetried) { h.s2sRetried = true; h.startLoad(); return; }
         toMp4(); });
-      h.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; if (cov.classList.contains("busy") && v.paused) go(); else auto(); });
+      h.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; h.startLevel = fit(); if (cov.classList.contains("busy") && v.paused) go(); else auto(); });
       h.loadSource(SRC); h.attachMedia(v); };
     document.head.appendChild(s);
   }
