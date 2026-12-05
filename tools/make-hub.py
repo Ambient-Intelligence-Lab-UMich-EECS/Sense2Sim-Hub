@@ -383,19 +383,18 @@ css = '''
   border-radius: 999px; background: rgba(5,7,11,.7); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: clamp(11px, 1vw, 14px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .vcover .vcchip i { width: 8px; height: 8px; border-radius: 50%; background: #ff5b5b; box-shadow: 0 0 10px #ff5b5b; }
 .vcover .vchead { flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; }
-.vcover .vcstage { flex: 1; min-height: 0; width: 100%; margin-top: 5cqh; display: grid; place-items: center; } /* (the play row on the middle of the drawing, the owner, 2026-12-05: “像原来一样居中重叠”) */
-.vcover .vcstage > * { grid-area: 1 / 1; }
-.vcover .vcanim { position: relative; height: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 1.6cqh; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+.vcover .vcstage { flex: 1; min-height: 0; width: 100%; margin-top: 4cqh; display: flex; flex-direction: column; align-items: center; gap: 3cqh; } /* (one under the other, none over another: the title, the play row in the middle, the drawing under it; the owner, 2026-12-05: “不重叠，上下排，播放按钮放中间，这个动画放下面”) */
+.vcover .vcstage .vcrow { order: -1; flex: none; }
+.vcover .vcanim { position: relative; flex: 1 1 0; min-height: 0; height: auto; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 1.6cqh; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
 .vcover .vcanim svg { display: block; width: 100%; height: 100%; }
 .vcover .vcbrand { font-size: min(12cqh, 10cqw); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08;
   background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .vcover .vch1 { margin-top: 1.2cqh; font-size: min(5.2cqh, 4cqw); font-weight: 700; line-height: 1.22; letter-spacing: -0.022em; color: #fff; max-width: 24em; text-wrap: balance; }
 .vcover .vch1 > span { display: block; } .vcover .vch1 .b { color: #c9ccd4; }
 .vcover .vctag { margin-top: 1.8cqh; font-size: min(3.1cqh, 2.5cqw); color: var(--ink-2); line-height: 1.3; }
-.vcover .vcrow { position: relative; z-index: 1; display: flex; align-items: center; gap: min(2.4cqh, 2cqw); text-align: left;
-  padding: min(1.6cqh, 1.3cqw) min(3.4cqh, 2.8cqw) min(1.6cqh, 1.3cqw) min(1.6cqh, 1.3cqw); border-radius: 999px; background: rgba(8,11,18,.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 40px rgba(0,0,0,.5); }
+.vcover .vcrow { display: flex; align-items: center; gap: min(2.4cqh, 2cqw); text-align: left; }
 .vcover .vcrt { display: flex; flex-direction: column; gap: .6cqh; }
-.vcover .vcplay { flex: none; width: min(14cqh, 11cqw); height: min(14cqh, 11cqw); border-radius: 50%; display: grid; place-items: center;
+.vcover .vcplay { flex: none; width: min(12cqh, 10cqw); height: min(12cqh, 10cqw); border-radius: 50%; display: grid; place-items: center;
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 0 0 rgba(159,193,255,.55), 0 0 60px rgba(159,193,255,.35); transition: transform .25s ease; }
 .vcover .vcplay svg { width: 42%; height: 42%; fill: #000; margin-left: 7%; }
 .vcover:hover .vcplay { transform: scale(1.07); }
@@ -414,8 +413,7 @@ css = '''
 @keyframes vcspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .vcover:not(.busy):not(.gone) .vcplay { animation: sndPulse 2s ease-out infinite; } }
 @media (max-width: 700px) and (orientation: portrait) { .vidbox:has(.vcover:not(.gone)) { aspect-ratio: 4 / 5; } .vcover.gone { transition: none; }
-  .vcover { padding: 13cqw 4cqw 13cqw; } .vcover .vcstage { margin-top: 5cqw; } .vcover .vcanim { height: auto; width: 92cqw; max-height: 100%; }
-  .vcover .vcrow { padding: 1.8cqw 4cqw 1.8cqw 1.8cqw; }
+  .vcover { padding: 13cqw 4cqw 13cqw; } .vcover .vcstage { margin-top: 5cqw; gap: 4cqw; }
   .vcover .vcbrand { font-size: 13cqw; } .vcover .vch1 { font-size: 4.9cqw; } .vcover .vctag { font-size: 3.8cqw; }
   .vcover .vcplay { width: 13cqw; height: 13cqw; } .vcover .vctitle { font-size: 5cqw; } .vcover .vcsub { font-size: 3.8cqw; } }
 @media (max-width: 380px) { .vcover .vcbar span:not(.vctrack) { display: none; } }
