@@ -325,7 +325,7 @@ css = '''
 .plays b { font: inherit; }
 .plays .pl-stack { display: block; width: 4em; height: 2.57em; overflow: visible; } /* (56 × 36 px at 14 px) */
 .ptext .plays .pl-stack { width: 3.2em; height: 2.06em; } /* (a card: 0.8 ×) */
-.plays .pl-stack .e { fill: rgba(255,255,255,.12); }
+.plays .pl-stack .e { fill: none; stroke: rgba(255,255,255,.38); stroke-width: 1; }
 .plays .pl-stack .ring { fill: none; stroke: #d9f272; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .plays .pn { display: inline-flex; font-weight: 700; font-size: 1.3em; font-variant-numeric: tabular-nums; line-height: 1; height: 1em; overflow: hidden; }
 .plays .pn > b, .plays .pn .pd, .plays .pn .pd b { background: linear-gradient(90deg, #d9f272, #6b98ff 45%, #c7a2ff); background-size: var(--pw, 4em) 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -520,7 +520,7 @@ PLAYS_JS = r'''<script>
     var D = 5.4, out = "", ring = "";
     v.forEach(function (x, c) {
       var n = x > 0 ? Math.min(R, Math.max(1, Math.round(x / unit))) : 0, cx = (3 + c * 7).toFixed(1);
-      if (!n) { out += '<circle class="e" cx="' + cx + '" cy="32.8" r=".5"/>'; return; }
+      if (!n) { out += '<circle class="b e" style="--d:' + (0.12 + 0.09 * c).toFixed(2) + 's" cx="' + cx + '" cy="32.8" r="2.2"/>'; return; } // (a week with none: one hollow ball, the owner, 2026-12-05 “上线吧”)
       for (var r = 0; r < n; r++) {
         var cy = (36 - 3.2 - r * 7).toFixed(1), d = (0.12 + 0.09 * c + 0.05 * r).toFixed(2);
         out += '<circle class="b" style="--d:' + d + 's" cx="' + cx + '" cy="' + cy + '" r="' + (D / 2) + '" fill="' + col[c] + '"/>';
@@ -538,7 +538,7 @@ PLAYS_JS = r'''<script>
       var col = ""; for (var j = 0; j <= 9; j++) col += "<b>" + j + "</b>";
       num += '<b class="pd" style="--to:' + c + ";--i:" + (d++) + '">' + col + "</b>";
     }
-    el.title = "Tries per week, the last 8 weeks (one ball = " + st.unit + (st.unit === 1 ? " try" : " tries") + "): " + wk.join(", ");
+    el.title = "Tries per week, the last 8 weeks (one ball = " + st.unit + (st.unit === 1 ? " try" : " tries") + "; a hollow ball: none that week): " + wk.join(", ");
     el.innerHTML = st.svg + '<b aria-hidden="true">Tried</b><b class="pn" aria-hidden="true">' + num + '</b><b aria-hidden="true">' + who + "</b>" +
       '<b class="sr">Tried ' + txt + " " + who + "</b>";
     el.hidden = false;
