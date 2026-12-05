@@ -312,7 +312,7 @@ css = '''
 .ptext span { color: var(--ink-2); font-size: clamp(15px, 1.1vw, 18px); line-height: 1.38; }
 .ptext em { font: 600 13px/1.3 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
 .papers .pmade { position: static; margin-top: 24px; }
-/* how many people have played each simulator (the kit's own pill, alpha.102: .capgo .plays), small for a card; shown only once the count comes */
+/* how many times each simulator was tried (the kit's own pill, alpha.103: .capgo .plays), small for a card; shown only once the count comes */
 .plays { display: inline-flex; align-items: center; gap: .64em; padding: .43em 1em .43em .57em; border-radius: 999px;
   background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   color: #a1a1a6; font-weight: 500; line-height: 1.15; max-width: 100%; box-sizing: border-box; text-align: left; letter-spacing: 0; }
@@ -320,33 +320,33 @@ css = '''
 .vcover .vchead .plays { margin-top: 2.6cqh; font-size: min(2.7cqh, 2.2cqw); }
 .cap .plays { display: flex; width: fit-content; margin: 18px auto 0; font-size: clamp(13px, min(1.15vw, 2vh), 17px); }
 .plays[hidden], .ptext .plays[hidden] { display: none; }
-.plays .pdots, .plays .pn, .plays .plive { flex: none; }
+.plays .pl-stack, .plays .pn { flex: none; }
 .plays .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .plays b { font: inherit; }
-.plays .pdots { display: inline-flex; padding-left: .29em; }
-.plays .pdots i { width: 1em; height: 1em; box-sizing: border-box; border-radius: 50%; border: .14em solid #000; margin-left: -.36em; }
-.plays .pdots i:nth-child(1) { background: #d9f272; } .plays .pdots i:nth-child(2) { background: #6b98ff; } .plays .pdots i:nth-child(3) { background: #c7a2ff; }
-.plays .pdots i:nth-child(4) { background: #ff8a5b; } .plays .pdots i:nth-child(5) { background: #f0c674; }
+.plays .pl-stack { display: block; width: 4em; height: 2.57em; overflow: visible; } /* (56 × 36 px at 14 px) */
+.ptext .plays .pl-stack { width: 3.2em; height: 2.06em; } /* (a card: 0.8 ×) */
+.plays .pl-stack .e { fill: rgba(255,255,255,.12); }
+.plays .pl-stack .ring { fill: none; stroke: #d9f272; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
 .plays .pn { display: inline-flex; font-weight: 700; font-size: 1.3em; font-variant-numeric: tabular-nums; line-height: 1; height: 1em; overflow: hidden; }
 .plays .pn > b, .plays .pn .pd, .plays .pn .pd b { background: linear-gradient(90deg, #d9f272, #6b98ff 45%, #c7a2ff); background-size: var(--pw, 4em) 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .plays .pd { display: inline-flex; flex-direction: column; height: 1em; transform: translateY(calc(var(--to) * -1em)); } /* (the number, also where no motion rule applies) */
 .plays .pd b { display: block; height: 1em; line-height: 1; }
-.plays .plive { position: relative; margin: 0 .14em 0 .43em; width: .5em; height: .5em; border-radius: 50%; background: #d9f272; }
 @media (prefers-reduced-motion: no-preference) {
   .ptext .plays, .vchead .plays { opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .7s ease; }
   .ptext .plays.in, .vchead .plays.in { opacity: 1; transform: none; }
-  .plays .pdots i { transform: scale(0); transition: transform .45s cubic-bezier(.34,1.56,.64,1); transition-delay: calc(var(--i) * 60ms); }
-  .plays.in .pdots i { transform: scale(1); }
+  .plays .pl-stack .b { opacity: 0; transform: translateY(-14px); transition: transform .55s cubic-bezier(.3,1.5,.5,1) var(--d), opacity .25s ease var(--d); }
+  .plays.in .pl-stack .b { opacity: 1; transform: none; }
+  .plays.in .pl-stack .ring { animation: pring 2.2s ease-out var(--d) infinite; }
   .plays:not(.in) .pd { transform: translateY(0); }
-  .plays .pd { transition: transform 1.6s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 90ms); }
-  .plays .plive::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #d9f272; animation: plPulse 2.2s ease-out infinite; }
+  .plays .pd { transition: transform 1.6s cubic-bezier(.16,1,.3,1); transition-delay: calc(.25s + var(--i) * 90ms); }
 }
 .plays.snap, .plays.snap * { transition: none !important; }
 .plays.snap { opacity: 1 !important; transform: none !important; }
 .s2sfly .plays { max-width: none; white-space: nowrap; } /* (the flying copy: its box has no width of its own) */
 .plays.still, .plays.still * { transition: none !important; animation: none !important; }
-.plays.still .plive::after { content: none; }
-@keyframes plPulse { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+.plays.still .pl-stack .ring { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .plays .pl-stack .ring { opacity: .6; } }
+@keyframes pring { 0% { opacity: .7; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.6); } }
 
 /* ---- more papers incoming: a paper is written, a scan passes, it turns into a simulator; three cards in turn */
 .incoming h3 { background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
@@ -491,32 +491,65 @@ css = '''
 '''
 s = sub("</style>", css + "</style>", s)
 PLAYS_JS = r'''<script>
-// how many people have tried each simulator, from the kit's feedback service (alpha.102: ?counts=1 gives
-// {"ok":true,"counts":{"Sense2Sim-LLAP":{"people":12,"visits":30},...}}); one fetch a page load; a card shows its pill
-// only when the count comes and is more than 0
+// how many times each simulator was tried, from the kit's feedback service (alpha.103: ?counts=1 gives
+// {"ok":true,"counts":{"Sense2Sim-LLAP":{"people":12,"visits":30,"weeks":{"<Monday yyyy-MM-dd>":7,...}},...}}); every
+// visit counts, the same reader again too (the owner, 2026-12-05: “改为times 被try了多少次”); one fetch a page load; a card
+// shows its pill only when the count comes and is more than 0. The icon: the last 8 weeks, one column of balls a week
+// (the owner: “用小球堆出量 竖着堆放表示”, “小球没问题”), as the kit's own pill draws it
 (function () {
   var URL_ = "https://script.google.com/macros/s/AKfycbw_pzgsHGV_sqcWgCvdHgdYBe7U1y-17fbvVPtfTzwvG5plu8RRf9q409QoDaIAaBqe/exec?counts=1";
   var pills = [].slice.call(document.querySelectorAll(".plays[data-site]")); if (!pills.length || !window.fetch) return;
-  function fill(el, n, what) {
-    var txt = n.toLocaleString("en-US"), d = 0, num = "";
+  // a count: a whole number 0 or more (a number, or digits), else 0
+  function num(x) { var n = typeof x === "number" ? x : (typeof x === "string" && /^\d+$/.test(x) ? +x : NaN); return Number.isSafeInteger(n) && n >= 0 ? n : 0; }
+  // the last 8 weeks' visits, oldest first. The service names a week by its Monday in its own time zone; this week is the
+  // reader's Monday, or the service's newest week where that is up to 7 days later (a reader behind the service's clock).
+  // Visits counted before the service kept weeks go to this week.
+  function lastWeeks(weeks, visits) {
+    var DAY = 864e5, ok = {}, kept = 0, now = new Date(), cur = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - ((now.getDay() + 6) % 7) * DAY;
+    Object.keys(weeks || {}).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; var t = Date.parse(k + "T00:00:00Z"), v = num(weeks[k]); if (!isFinite(t)) return;
+      ok[t] = (ok[t] || 0) + v; kept += v; if (t > cur && t - cur <= 7 * DAY) cur = t;
+    });
+    var out = []; for (var k = 7; k >= 0; k--) out.push(ok[cur - 7 * k * DAY] || 0);
+    if (visits > kept) out[7] += visits - kept;
+    return out;
+  }
+  // one column a week; a ball is "unit" visits, at most 5 a column; an empty week is a faint dot; this week's top ball pulses
+  function stack(v) {
+    var R = 5, unit = Math.max(1, Math.ceil(Math.max.apply(null, v) / R)), col = ["#d9f272", "#b9e08a", "#93c7a8", "#7fb0d8", "#6b98ff", "#8a9cff", "#a8a0ff", "#c7a2ff"];
+    var D = 5.4, out = "", ring = "";
+    v.forEach(function (x, c) {
+      var n = x > 0 ? Math.min(R, Math.max(1, Math.round(x / unit))) : 0, cx = (3 + c * 7).toFixed(1);
+      if (!n) { out += '<circle class="e" cx="' + cx + '" cy="32.8" r=".5"/>'; return; }
+      for (var r = 0; r < n; r++) {
+        var cy = (36 - 3.2 - r * 7).toFixed(1), d = (0.12 + 0.09 * c + 0.05 * r).toFixed(2);
+        out += '<circle class="b" style="--d:' + d + 's" cx="' + cx + '" cy="' + cy + '" r="' + (D / 2) + '" fill="' + col[c] + '"/>';
+        if (c === v.length - 1 && r === n - 1) ring = '<circle class="ring" style="--d:' + (+d + .6).toFixed(2) + 's" cx="' + cx + '" cy="' + cy + '" r="' + (D / 2) + '"/>';
+      }
+    });
+    return { svg: '<svg class="pl-stack" viewBox="0 0 56 36" aria-hidden="true">' + out + ring + "</svg>", unit: unit };
+  }
+  function fill(el, n, wk) {
+    var sig = n + "|" + wk.join(","); if (el.s2sSig === sig && !el.hidden) return; el.s2sSig = sig;
+    var txt = n.toLocaleString("en-US"), who = n === 1 ? "time" : "times", d = 0, num = "", st = stack(wk);
     for (var k = 0; k < txt.length; k++) {
       var c = txt.charAt(k);
       if (c < "0" || c > "9") { num += "<b>" + c + "</b>"; continue; }
       var col = ""; for (var j = 0; j <= 9; j++) col += "<b>" + j + "</b>";
       num += '<b class="pd" style="--to:' + c + ";--i:" + (d++) + '">' + col + "</b>";
     }
-    el.innerHTML = '<b class="pdots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></b>' +
-      '<b class="pn" aria-hidden="true">' + num + "</b><b aria-hidden=\"true\">" + (n === 1 ? "person has" : "people have") + " tried " + what + "</b>" +
-      '<b class="plive" aria-hidden="true"></b><b class="sr">' + txt + (n === 1 ? " person has" : " people have") + " tried " + what + "</b>";
+    el.title = "Tries per week, the last 8 weeks (one ball = " + st.unit + (st.unit === 1 ? " try" : " tries") + "): " + wk.join(", ");
+    el.innerHTML = st.svg + '<b aria-hidden="true">Tried</b><b class="pn" aria-hidden="true">' + num + '</b><b aria-hidden="true">' + who + "</b>" +
+      '<b class="sr">Tried ' + txt + " " + who + "</b>";
     el.hidden = false;
   }
   // (the owner, 2026-12-05: “hub的最后每个paper入口的地方鼠标hover就要出来这个动画，然后数字要滚动翻页效果”): each time the
   // pointer comes onto a card, or the card takes focus, its dots pop in and its digits roll again from 0
-  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   function replay(el) {
-    var card = el.closest(".pcard"); if (!card || still || el.s2sReplay) return; el.s2sReplay = true;
+    var card = el.closest(".pcard"); if (!card || el.s2sReplay) return; el.s2sReplay = true;
     function go() {
-      if (!el.classList.contains("in")) return;
+      if (!el.classList.contains("in") || el.hidden || (mq && mq.matches)) return;
       el.classList.add("snap"); el.classList.remove("in"); void el.offsetWidth; el.classList.remove("snap"); el.classList.add("in");
     }
     card.addEventListener("mouseenter", go); card.addEventListener("focus", go);
@@ -531,15 +564,18 @@ PLAYS_JS = r'''<script>
   var KEY = "s2s-hub-counts", last = null;
   function apply(j, raw) {
     if (!j || !j.ok || !j.counts || raw === last) return; last = raw;
-    var sum = 0;
+    var sum = 0, all = [0, 0, 0, 0, 0, 0, 0, 0];
     pills.forEach(function (el) {
-      var c = j.counts[el.getAttribute("data-site")], n = c ? Math.floor(+c.people) : 0;
-      if (n > 0 && isFinite(n)) { sum += n; fill(el, n, "it"); show(el); replay(el); }
+      var c = j.counts[el.getAttribute("data-site")], n = c ? num(c.visits) : 0;
+      if (!n) { el.hidden = true; el.s2sSig = null; return; }
+      var wk = lastWeeks(c.weeks, n); wk.forEach(function (x, k) { all[k] += x; });
+      sum += n; fill(el, n, wk); show(el); replay(el);
     });
     // (the owner, 2026-12-05: “我需要在hub显示总计 放在标题下面…然后play换成try”): the total, under the title on the cover
     // and in the scene below (and in the copy that flies between them, which shows its end state at once)
-    if (sum > 0) [].forEach.call(document.querySelectorAll(".plays[data-total]"), function (el) {
-      fill(el, sum, "Sense2Sim"); if (el.closest(".s2sfly")) el.classList.add("still", "in"); else show(el);
+    [].forEach.call(document.querySelectorAll(".plays[data-total]"), function (el) {
+      if (!sum) { el.hidden = true; el.s2sSig = null; return; }
+      fill(el, sum, all); if (el.closest(".s2sfly")) el.classList.add("still", "in"); else show(el);
     });
     if (sum > 0) try { window.dispatchEvent(new Event("resize")); } catch (e) {} // (the scene below lays its pages out under the title, now taller)
   }
