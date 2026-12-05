@@ -67,45 +67,85 @@ def incoming():
             '    <div class="pgrid">\n' + "\n".join(card(i, m) for i, m in enumerate(mods)) + '\n    </div></div>')
 
 
-# the demo video, first on the page: a 2560 x 1440 copy at the master's bit rate (11.7 Mbit/s; ref 4, level 5.1, because
-# Chrome on macOS cannot decode the master's ref 16), cut into 6 s HLS parts (each under GitHub's 100 MB limit), and a
-# 1280 x 720 copy with the same part edges for slow connections; hls.js where the browser has MediaSource
+# the demo video, first on the page: the 2560 x 1440 master (11.7 Mbit/s, H.264 level 5.1, ref 4: a master with ref 16
+# does not decode in Chrome on macOS) cut without a new encode into HLS parts at its own key frames (each under GitHub's
+# 100 MB limit), and a 1280 x 720 copy with key frames at the same times for slow connections
 VIDEO = """
 <section class="vid" id="video" aria-label="Sense2Sim demo video">
   <div class="vidbox">
-    <video id="demo" controls playsinline preload="none" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
+    <video id="demo" controls muted playsinline preload="metadata" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+    <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg>Sound on</button>
   </div>
   <div class="vidcap"><span>Sense2Sim in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
 </section>
 """
 VIDEO_JS = """<script>
-// the demo video: hls.js (from jsdelivr) on the first play; 1440p first on a large screen, automatic on a small one;
-// without MediaSource, or when hls.js cannot load or fails, the browser's own HLS or the 720p file
+// the demo video (the owner, 2026-12-04: “用户用video link进来和hublink进来都直接开始自动播放，往下滚动超过这个页面就暂停，
+// 回来就续播”; on the sound: “这俩都做”): it plays by itself without sound once the way in is gone (a browser starts a film
+// by itself only without sound); "Sound on", or the first click on the picture, gives the sound. The page pauses it when
+// it is less than half in view or the tab is hidden, and goes on when it is back; a pause by the reader stays.
+// The source: hls.js (from jsdelivr), 1440p first on a large screen, automatic on a small one; the parts load only once
+// the film is in view or asked for. Without MediaSource the browser's own HLS; on any failure the 720p file.
 (function () {
-  var v = document.getElementById("demo"), b = document.getElementById("vidplay"), SRC = "video/demo.m3u8", MP4 = "video/demo-720p.mp4", state = 0; // 0 idle, 1 loading, 2 ready
-  function go() { var r = v.play(); if (r && r.catch) r.catch(function () { b.hidden = false; }); }
-  function plain() { state = 2; v.src = v.canPlayType("application/vnd.apple.mpegurl") ? SRC : MP4; go(); }
-  function start() {
-    if (state === 2) return go(); if (state === 1) return; state = 1; b.setAttribute("aria-busy", "true");
-    if (!(window.MediaSource || window.ManagedMediaSource)) return plain();
+  var v = document.getElementById("demo"), b = document.getElementById("vidplay"), snd = document.getElementById("vidsound"),
+      SRC = "video/demo.m3u8", MP4 = "video/demo-720p.mp4", h = null;
+  var ready = false, held = true, blocked = false, seen = false, heard = false, mp4 = false; // held: paused by the page, to go on
+  var entered = !document.getElementById("s2s-enter");
+  b.hidden = true;
+  function apart() { return document.pictureInPictureElement === v || document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen; }
+  function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; h.startLoad(-1); } }
+  function go() {
+    kick(); var r = v.play();
+    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; b.hidden = false; sync(); } });
+  }
+  function auto() { if (seen) kick(); if (ready && held && entered && !document.hidden && (seen || apart()) && v.paused) go(); }
+  function hold() { if (!v.paused && !apart()) { held = true; v.pause(); } }
+  function sync() { snd.hidden = !(v.muted || v.volume === 0) || (v.paused && !held); }
+  function toMp4() {
+    if (mp4) { b.hidden = false; return; } mp4 = true;
+    var t = v.currentTime; if (!v.paused) held = true;
+    if (h) { h.destroy(); h = null; window.S2S_HLS = null; }
+    v.addEventListener("loadedmetadata", function () { if (t > 0.5) v.currentTime = t; }, { once: true });
+    v.src = MP4; ready = true; auto();
+  }
+  function native() { v.src = SRC; ready = true; auto(); }
+  function load() {
+    var can = v.canPlayType("application/vnd.apple.mpegurl");
+    if (!(window.MediaSource || window.ManagedMediaSource)) return can ? native() : toMp4();
     var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js";
-    s.onerror = plain;
+    s.onerror = function () { can ? native() : toMp4(); };
     s.onload = function () {
-      if (!window.Hls || !Hls.isSupported()) return plain();
+      if (!window.Hls || !Hls.isSupported()) return s.onerror();
       var big = Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 1000;
-      var h = new Hls({ startLevel: big ? 1 : -1, capLevelToPlayerSize: false, maxBufferLength: 30 }); window.S2S_HLS = h;
+      h = new Hls({ startLevel: big ? 1 : -1, capLevelToPlayerSize: false, maxBufferLength: 30, autoStartLoad: false }); window.S2S_HLS = h;
       h.on(Hls.Events.ERROR, function (e, d) { if (!d.fatal) return;
-        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && !h.s2sRetried) { h.s2sRetried = true; h.startLoad(); return; }
-        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !h.s2sRecovered) { h.s2sRecovered = true; h.recoverMediaError(); return; }
-        h.destroy(); window.S2S_HLS = null; v.src = MP4; go(); });
-      h.on(Hls.Events.MANIFEST_PARSED, function () { state = 2; go(); });
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && !/manifest/i.test(d.details) && !h.s2sRetried) { h.s2sRetried = true; h.startLoad(); return; }
+        toMp4(); });
+      h.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; auto(); });
       h.loadSource(SRC); h.attachMedia(v); };
     document.head.appendChild(s);
   }
-  b.addEventListener("click", start);
-  v.addEventListener("play", function () { if (state !== 2) { v.pause(); start(); return; } if (document.activeElement === b) v.focus(); b.hidden = true; b.removeAttribute("aria-busy"); });
-  v.addEventListener("pause", function () { if (!v.ended && state === 2) b.hidden = false; }); v.addEventListener("ended", function () { b.hidden = false; });
+  function focusFilm(e) { if (e && e.detail === 0) v.focus(); }
+  b.addEventListener("click", function (e) { if (blocked) { v.muted = false; blocked = false; } held = true; b.hidden = true; focusFilm(e); if (ready) go(); });
+  snd.addEventListener("click", function (e) { v.muted = false; if (!v.volume) v.volume = 1; focusFilm(e); if (v.paused) { held = true; if (ready) go(); } });
+  v.addEventListener("play", function () { kick(); held = false; blocked = false; b.hidden = true; sync(); });
+  v.addEventListener("pause", function () { if (held || v.ended) return sync(); b.hidden = false; sync(); });
+  v.addEventListener("ended", function () { held = false; b.hidden = false; sync(); });
+  v.addEventListener("volumechange", function () { if (!v.muted && v.volume > 0) heard = true; sync(); });
+  v.addEventListener("error", function () { if (!mp4) toMp4(); else if (/\\.mp4$/.test(v.currentSrc)) b.hidden = false; });
+  // (the owner: “这俩都做”) the first click on the playing, silent picture gives the sound, not a pause; the control bar works as usual
+  v.addEventListener("click", function (e) {
+    if (heard || !v.muted || v.paused || e.detail === 0 || apart()) return; var r = v.getBoundingClientRect(); if (e.clientY > r.bottom - 64) return;
+    e.preventDefault(); e.stopImmediatePropagation(); v.muted = false; if (!v.volume) v.volume = 1;
+  }, true);
+  window.addEventListener("s2s-entered", function () { entered = true; auto(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) hold(); else auto(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+    var e = es[es.length - 1]; seen = e.isIntersecting && e.intersectionRatio >= 0.5;
+    if (seen) auto(); else hold();
+  }, { threshold: [0, 0.5, 1] }).observe(v); else { seen = true; }
+  load();
 })();
 </script>
 """
@@ -222,6 +262,10 @@ css = '''
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
 .vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
 .vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
+.vidsound { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px; background: rgba(5,7,11,.72); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
+.vidsound:hover { background: rgba(20,26,38,.86); } .vidsound[hidden] { display: none; }
+.vidsound svg { width: 18px; height: 18px; fill: #fff; } .vidsound svg .w { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
 .vidcap { width: min(100%, calc((100vh - var(--navh) - 110px) * 16 / 9)); width: min(100%, calc((100dvh - var(--navh) - 110px) * 16 / 9)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; color: var(--ink-3); font-size: clamp(14px, 1.1vw, 17px); }
 .vidcap a { color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; } .vidcap a:hover { color: var(--ink); }
 .vidcap svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
