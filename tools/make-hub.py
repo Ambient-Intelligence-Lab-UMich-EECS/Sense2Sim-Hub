@@ -265,7 +265,7 @@ for mod, ps in groups:
     cards.append('    <div class="pgroup" style="--mc: var(--%s); --n: %d"><h3>%s</h3><div class="pgrid">' % (mod.lower(), len(ps), mod))
     for p in ps:
         cards.append('''      <a class="pcard" href="%s" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/%s.jpg" alt="" loading="lazy"></span>
-        <span class="ptext"><strong>%s</strong><span>%s</span><em>%s</em></span></a>''' % (BASE.format(p["repo"]), p["repo"], html.escape(p["short"]), html.escape(re.sub(r"^"+re.escape(p["short"])+r":\s*","",p["title"])), html.escape(p["venue"])))
+        <span class="ptext"><strong>%s</strong><span>%s</span><em>%s</em><b class="plays" data-site="%s" hidden></b></span></a>''' % (BASE.format(p["repo"]), p["repo"], html.escape(p["short"]), html.escape(re.sub(r"^"+re.escape(p["short"])+r":\s*","",p["title"])), html.escape(p["venue"]), "Sense2Sim-" + p["repo"]))
     cards.append('    </div></div>')
 papers = '''
 <section class="papers" id="papers" aria-label="The papers">
@@ -310,6 +310,33 @@ css = '''
 .ptext span { color: var(--ink-2); font-size: clamp(15px, 1.1vw, 18px); line-height: 1.38; }
 .ptext em { font: 600 13px/1.3 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
 .papers .pmade { position: static; margin-top: 24px; }
+/* how many people have played each simulator (the kit's own pill, alpha.102: .capgo .plays), small for a card; shown only once the count comes */
+.ptext .plays { align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; margin-top: 10px; padding: 6px 14px 6px 8px; border-radius: 999px;
+  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: #a1a1a6; font-size: 14px; font-weight: 500; line-height: 1.15; max-width: 100%; box-sizing: border-box; }
+.plays .pdots, .plays .pn, .plays .plive { flex: none; }
+.ptext .plays[hidden] { display: none; }
+.plays .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.plays b { font: inherit; }
+.plays .pdots { display: inline-flex; padding-left: 4px; }
+.plays .pdots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #000; margin-left: -5px; }
+.plays .pdots i:nth-child(1) { background: #d9f272; } .plays .pdots i:nth-child(2) { background: #6b98ff; } .plays .pdots i:nth-child(3) { background: #c7a2ff; }
+.plays .pdots i:nth-child(4) { background: #ff8a5b; } .plays .pdots i:nth-child(5) { background: #f0c674; }
+.plays .pn { display: inline-flex; font-weight: 700; font-size: 1.3em; font-variant-numeric: tabular-nums; line-height: 1; height: 1em; overflow: hidden; }
+.plays .pn > b, .plays .pn .pd, .plays .pn .pd b { background: linear-gradient(90deg, #d9f272, #6b98ff 45%, #c7a2ff); background-size: var(--pw, 4em) 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.plays .pd { display: inline-flex; flex-direction: column; height: 1em; transform: translateY(calc(var(--to) * -1em)); } /* (the number, also where no motion rule applies) */
+.plays .pd b { display: block; height: 1em; line-height: 1; }
+.plays .plive { position: relative; margin: 0 2px 0 6px; width: 7px; height: 7px; border-radius: 50%; background: #d9f272; }
+@media (prefers-reduced-motion: no-preference) {
+  .ptext .plays { opacity: 0; transform: translateY(8px); transition: opacity .7s ease, transform .7s ease; }
+  .ptext .plays.in { opacity: 1; transform: none; }
+  .plays .pdots i { transform: scale(0); transition: transform .45s cubic-bezier(.34,1.56,.64,1); transition-delay: calc(var(--i) * 60ms); }
+  .plays.in .pdots i { transform: scale(1); }
+  .plays:not(.in) .pd { transform: translateY(0); }
+  .plays .pd { transition: transform 1.6s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i) * 90ms); }
+  .plays .plive::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #d9f272; animation: plPulse 2.2s ease-out infinite; }
+}
+@keyframes plPulse { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
 
 /* ---- more papers incoming: a paper is written, a scan passes, it turns into a simulator; three cards in turn */
 .incoming h3 { background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
@@ -450,7 +477,43 @@ css = '''
 @media (prefers-reduced-motion: reduce) { .pcard, .pimg img { transition: none; } .pcard:hover { transform: none; } }
 '''
 s = sub("</style>", css + "</style>", s)
+PLAYS_JS = r'''<script>
+// how many people have played each simulator, from the kit's feedback service (alpha.102: ?counts=1 gives
+// {"ok":true,"counts":{"Sense2Sim-LLAP":{"people":12,"visits":30},...}}); one fetch a page load; a card shows its pill
+// only when the count comes and is more than 0
+(function () {
+  var URL_ = "https://script.google.com/macros/s/AKfycbw_pzgsHGV_sqcWgCvdHgdYBe7U1y-17fbvVPtfTzwvG5plu8RRf9q409QoDaIAaBqe/exec?counts=1";
+  var pills = [].slice.call(document.querySelectorAll(".plays[data-site]")); if (!pills.length || !window.fetch) return;
+  function fill(el, n) {
+    var txt = n.toLocaleString("en-US"), d = 0, num = "";
+    for (var k = 0; k < txt.length; k++) {
+      var c = txt.charAt(k);
+      if (c < "0" || c > "9") { num += "<b>" + c + "</b>"; continue; }
+      var col = ""; for (var j = 0; j <= 9; j++) col += "<b>" + j + "</b>";
+      num += '<b class="pd" style="--to:' + c + ";--i:" + (d++) + '">' + col + "</b>";
+    }
+    el.innerHTML = '<b class="pdots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></b>' +
+      '<b class="pn" aria-hidden="true">' + num + "</b><b aria-hidden=\"true\">" + (n === 1 ? "person has" : "people have") + " played it</b>" +
+      '<b class="plive" aria-hidden="true"></b><b class="sr">' + txt + (n === 1 ? " person has" : " people have") + " played it</b>";
+    el.hidden = false;
+  }
+  function show(el) {
+    if (!("IntersectionObserver" in window)) return el.classList.add("in");
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); requestAnimationFrame(function () { el.classList.add("in"); }); } }, { threshold: 0.6 });
+    io.observe(el);
+  }
+  fetch(URL_, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.ok || !j.counts) return;
+    pills.forEach(function (el) {
+      var c = j.counts[el.getAttribute("data-site")], n = c ? Math.floor(+c.people) : 0;
+      if (n > 0 && isFinite(n)) { fill(el, n); show(el); }
+    });
+  }).catch(function () {});
+})();
+</script>
+<!-- page:end -->'''
 s = sub("<!-- page:end -->", '<script>\n// more papers incoming: the cards\' animation runs only while they are in view\n(function () { var el = document.getElementById("incoming"); if (!el) return;\n  if (!("IntersectionObserver" in window)) { el.classList.add("still"); return; }\n  new IntersectionObserver(function (es) { es.forEach(function (e) { el.classList.toggle("run", e.isIntersecting); }); }, { rootMargin: "0px" }).observe(el); })();\n</script>\n<!-- page:end -->', s)
+s = sub("<!-- page:end -->", PLAYS_JS, s)
 for bad in ("../", "data-in", "Sense2Sim_Universe", "S2S_PAPER =", "id=\"cap-badge\"", "thumbs/use.jpg"):
     if bad in s: sys.exit("left from the paper's opening: " + bad)
 open("index.html", "w", encoding="utf-8").write(s)
