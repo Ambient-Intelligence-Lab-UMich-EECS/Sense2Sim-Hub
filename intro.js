@@ -70,7 +70,7 @@
   COUNTS.forEach(function (n) { OFF.push(N); N += n; });
   // the sheets that carry a title ([paper, title]: a general, made-up one, no paper's own) and each paper's short name
   var TITLED = (DATA.titled || []).filter(function (t) { return t && t[0] >= 0 && t[0] < N && t[1]; });
-  var NAMES = DATA.names || [];
+  var NAMES = (DATA.names || []).slice();
   var colNight = new Float32Array(21), colSheet = new Float32Array(21);
   for (var gi = 0; gi < 7; gi++) {
     colNight.set(hex(MOD_NIGHT[MODS[gi]] || "#9ba8bb"), gi * 3);
@@ -317,10 +317,10 @@
     });
     // the hub (window.S2S_HUB: the papers that have a simulator): in each cluster its first label names only those
     // papers, in turn, lit as a paper's own star is on its opening
-    if (HUB.length) SLOT_GAL.forEach(function (g, j) { var mine = HUB.filter(function (k) { return k >= OFF[g] && k < OFF[g] + COUNTS[g]; }); if (nth[j] === 0 && mine.length) slotStars[j] = mine; });
+    if (HUB.length) SLOT_GAL.forEach(function (g, j) { var mine = HUB.filter(function (k) { return k >= OFF[g] && k < OFF[g] + COUNTS[g]; }); if (nth[j] === 0 && mine.length) slotStars[j] = mine; else slotStars[j] = slotStars[j].filter(function (k) { return HUB.indexOf(k) < 0; }); });
   }
   var HUB = [];
-  (window.S2S_HUB || []).forEach(function (h) { if (h.g == null || h.i == null || h.g >= COUNTS.length || h.i >= COUNTS[h.g]) return; var k = OFF[h.g] + h.i; NAMES[k] = h.short; HUB.push(k); });
+  (window.S2S_HUB || []).forEach(function (h) { if (!(h.g >= 0 && h.g < COUNTS.length && h.i >= 0 && h.i < COUNTS[h.g] && h.g % 1 === 0 && h.i % 1 === 0)) return; var k = OFF[h.g] + h.i; NAMES[k] = h.short; HUB.push(k); });
 
   // ---------------------------------------------------------------- the front sheets, drawn once
   // A sheet in the look of a conference paper's first page: a title, shapes where its authors stand, then two
@@ -764,6 +764,7 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    if (!forced && track.getBoundingClientRect().bottom < 60) { last = now; return; } // (the hub: the scene out of view, under the papers)
     var t = forced ? forcedT : now / 1000, dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     if (forced) p = forcedP; else { var pt = scrollTarget(); p += (pt - p) * (1 - Math.exp(-dt * 6.5)); if (Math.abs(pt - p) < 0.00002) p = pt; }
     mx += (mxT - mx) * (1 - Math.exp(-dt * 4)); my += (myT - my) * (1 - Math.exp(-dt * 4));
@@ -955,7 +956,7 @@
       var t0 = performance.now(); (function count(now) { var e = Math.min(1, (now - t0) / 1800), k = 1 - Math.pow(1 - e, 3); $("sa").textContent = MEDAL[0] ? (MEDAL[0] * k).toFixed(1) : "N/A"; $("sq").textContent = MEDAL[1] ? (MEDAL[1] * k).toFixed(1) : "N/A"; if (e < 1 && medalOn) requestAnimationFrame(count); })(t0); }
     else if (ba < 0.05 && medalOn) { medalOn = false; }
     var dimA = Math.max(0.06, 1 - 1.25 * Math.max(ba, ga));
-    canvas.style.opacity = dimA.toFixed(3); labels.style.opacity = dimA.toFixed(3); gates.style.filter = dimA < 0.999 ? "opacity(" + dimA.toFixed(3) + ")" : "";
+    canvas.style.opacity = dimA.toFixed(3); labels.style.opacity = dimA.toFixed(3); gates.style.filter = dimA < 0.999 ? "opacity(" + dimA.toFixed(3) + ")" : ""; gates.inert = dimA < 0.5;
   }
   // The stops (the owner, 2026-11-22: “每一页之间有严格一点的吸附感，现在很容易滑动到下一页”): the story rests only on these;
   // →/Space or ← go one stop, and a scroll let go anywhere between stops is brought to the nearest one.
@@ -978,10 +979,10 @@
   }
   // the wheel and a swipe scroll as on the Universe's own page (the owner, 2026-11-22: “调节成和线上universe一样的感觉”):
   // free, eased by the scene; once the reader stops, the page settles on the nearest stop
-  window.addEventListener("scroll", function () { clearTimeout(snapT); snapT = setTimeout(function () { if (performance.now() < lockUntil || past()) return; var i = nearest(); if (Math.abs(STOPS[i] - scrollTarget()) > 0.003) goStop(i); else stopAt = i; }, 600); }, { passive: true });
+  window.addEventListener("scroll", function () { clearTimeout(snapT); snapT = setTimeout(function () { if (performance.now() < lockUntil || past() || (document.getElementById("papers") && scrollTarget() > STOPS[STOPS.length - 1] + 0.002)) return; var i = nearest(); if (Math.abs(STOPS[i] - scrollTarget()) > 0.003) goStop(i); else stopAt = i; }, 600); }, { passive: true });
   window.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var fwd = e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp";
+    var fwd = e.key === "ArrowRight" || e.key === "ArrowDown" || (e.key === " " && !e.shiftKey) || e.key === "PageDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
     if (!fwd && !back) return;
     if (past() && !(back && window.scrollY <= track.offsetTop + track.offsetHeight - window.innerHeight + 8)) return;
     e.preventDefault(); if (performance.now() < lockUntil) return; stopAt = nearest(); step(fwd ? 1 : -1);

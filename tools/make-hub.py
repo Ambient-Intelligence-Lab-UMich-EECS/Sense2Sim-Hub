@@ -88,8 +88,19 @@ css = '''
 .ptext em { font: 600 13px/1.3 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
 .papers .pmade { position: static; margin-top: 24px; }
 @media (max-width: 600px) { .nav .nl { display: none; } }
+/* how it works on a phone: the five steps fit the stage (names only, smaller pictures) */
+@media (max-width: 600px) {
+  .how .howhead h2 { font-size: 26px; } .howgrid { gap: 10px 14px; }
+  .howgrid .htext > span { display: none; }
+  .how .gate-media, .hmedia { border-radius: 14px; }
+  #gate-uni .gate-media, .hpaper .hmedia { aspect-ratio: 4 / 3; max-height: 17vh; }
+  #node-assets .hmedia, #gate-world .gate-media, .hsim .hmedia { aspect-ratio: 16 / 9; max-height: 15vh; }
+  .htext strong { font-size: 19px; }
+}
 @media (prefers-reduced-motion: reduce) { .pcard, .pimg img { transition: none; } .pcard:hover { transform: none; } }
 '''
 s = sub("</style>", css + "</style>", s)
+for bad in ("../", "data-in", "Sense2Sim_Universe", "S2S_PAPER =", "id=\"cap-badge\"", "thumbs/use.jpg"):
+    if bad in s: sys.exit("left from the paper's opening: " + bad)
 open("index.html", "w", encoding="utf-8").write(s)
 print("ok", len(s))

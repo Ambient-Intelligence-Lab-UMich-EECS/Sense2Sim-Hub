@@ -58,7 +58,7 @@
     var host = document.body || document.documentElement; if (!host) return;
     var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
     el = document.createElement("div"); el.id = "s2s-enter"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "Opening the simulation");
-    el.innerHTML = '<div class="sheet">' + sheet() + '</div><div class="s2s-ecap"><b>Sense2Sim</b>Opening the paper as a live model<div class="s2s-ebar"><i></i></div></div>';
+    el.innerHTML = '<div class="sheet">' + sheet() + '</div><div class="s2s-ecap"><b>Sense2Sim</b>Opening the papers as live models<div class="s2s-ebar"><i></i></div></div>';
     host.appendChild(el); bar = el.querySelector(".s2s-ebar i");
   }
   function leave() {
