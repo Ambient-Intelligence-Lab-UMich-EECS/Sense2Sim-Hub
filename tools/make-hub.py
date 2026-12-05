@@ -73,17 +73,18 @@ def incoming():
 VIDEO = """
 <section class="vid" id="video" aria-label="Sense2Sim demo video">
   <div class="vidbox">
-    <video id="demo" controls muted playsinline preload="metadata" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
+    <video id="demo" controls playsinline preload="metadata" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-    <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg>Sound on</button>
+    <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg><span>Click for sound</span></button>
   </div>
   <div class="vidcap"><span>Sense2Sim in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
 </section>
 """
 VIDEO_JS = """<script>
 // the demo video (the owner, 2026-12-04: “用户用video link进来和hublink进来都直接开始自动播放，往下滚动超过这个页面就暂停，
-// 回来就续播”; on the sound: “这俩都做”): it plays by itself without sound once the way in is gone (a browser starts a film
-// by itself only without sound); "Sound on", or the first click on the picture, gives the sound. The page pauses it when
+// 回来就续播”; then “不行的话还不如不自动播放，点击播放”): once the way in is gone it plays by itself with sound where the
+// browser lets it (Chrome does so on sites a reader often watches films on); where the browser refuses, the large play
+// button waits for a click, which plays with sound. If the reader mutes it, "Click for sound" gives the sound. The page pauses it when
 // it is less than half in view or the tab is hidden, and goes on when it is back; a pause by the reader stays.
 // The source: hls.js (from jsdelivr), 1440p first on a large screen, automatic on a small one; the parts load only once
 // the film is in view or asked for. Without MediaSource the browser's own HLS; on any failure the 720p file.
@@ -97,11 +98,11 @@ VIDEO_JS = """<script>
   function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; h.startLoad(-1); } }
   function go() {
     kick(); var r = v.play();
-    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; b.hidden = false; sync(); } });
+    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; b.hidden = false; sync(); } }); // (no silent start)
   }
   function auto() { if (seen) kick(); if (ready && held && entered && !document.hidden && (seen || apart()) && v.paused) go(); }
   function hold() { if (!v.paused && !apart()) { held = true; v.pause(); } }
-  function sync() { snd.hidden = !(v.muted || v.volume === 0) || (v.paused && !held); }
+  function sync() { snd.hidden = heard || !(v.muted || v.volume === 0) || v.paused; }
   function toMp4() {
     if (mp4) { b.hidden = false; return; } mp4 = true;
     var t = v.currentTime; if (!v.paused) held = true;
@@ -129,7 +130,7 @@ VIDEO_JS = """<script>
   function focusFilm(e) { if (e && e.detail === 0) v.focus(); }
   b.addEventListener("click", function (e) { if (blocked) { v.muted = false; blocked = false; } held = true; b.hidden = true; focusFilm(e); if (ready) go(); });
   snd.addEventListener("click", function (e) { v.muted = false; if (!v.volume) v.volume = 1; focusFilm(e); if (v.paused) { held = true; if (ready) go(); } });
-  v.addEventListener("play", function () { kick(); held = false; blocked = false; b.hidden = true; sync(); });
+  v.addEventListener("play", function () { if (!v.muted && v.volume > 0) heard = true; if (!snd.s2sTimer) snd.s2sTimer = setTimeout(function () { snd.classList.add("mini"); }, 6000); kick(); held = false; blocked = false; b.hidden = true; sync(); });
   v.addEventListener("pause", function () { if (held || v.ended) return sync(); b.hidden = false; sync(); });
   v.addEventListener("ended", function () { held = false; b.hidden = false; sync(); });
   v.addEventListener("volumechange", function () { if (!v.muted && v.volume > 0) heard = true; sync(); });
@@ -262,10 +263,20 @@ css = '''
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
 .vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
 .vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
-.vidsound { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border: 1px solid rgba(255,255,255,.28);
-  border-radius: 999px; background: rgba(5,7,11,.72); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
-.vidsound:hover { background: rgba(20,26,38,.86); } .vidsound[hidden] { display: none; }
-.vidsound svg { width: 18px; height: 18px; fill: #fff; } .vidsound svg .w { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+/* the sound (the owner, 2026-12-05: “现在很难找到 取消静音按钮”): first large in the middle of the film, after 6 s small
+   in its corner; both in the colours of the play button, with a slow pulse */
+.vidsound { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 28px 16px 22px; border: 0; border-radius: 999px; background: linear-gradient(90deg, var(--acoustic), #9fc1ff); color: #000;
+  font-family: inherit; font-size: clamp(16px, 1.5vw, 22px); font-weight: 700; line-height: 1; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 0 0 0 rgba(159,193,255,.55), 0 10px 40px rgba(0,0,0,.45);
+  transition: left .6s cubic-bezier(.6,0,.3,1), top .6s cubic-bezier(.6,0,.3,1), transform .6s cubic-bezier(.6,0,.3,1), padding .6s ease, font-size .6s ease; }
+.vidsound.mini { left: 14px; top: 14px; transform: none; padding: 10px 16px 10px 12px; font-size: 15px; gap: 8px; }
+.vidsound:hover { filter: brightness(1.08); } .vidsound[hidden] { display: none; }
+.vidsound svg { width: 1.3em; height: 1.3em; fill: #000; flex: none; } .vidsound svg .w { fill: none; stroke: #000; stroke-width: 2.2; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) { .vidsound { animation: sndPulse 2s ease-out infinite; } }
+@keyframes sndPulse { 0% { box-shadow: 0 0 0 0 rgba(159,193,255,.6), 0 10px 40px rgba(0,0,0,.45); } 70%, 100% { box-shadow: 0 0 0 18px rgba(159,193,255,0), 0 10px 40px rgba(0,0,0,.45); } }
+@media (prefers-reduced-motion: reduce) { .vidsound { transition: none; } }
+@media (max-width: 700px) { .vidsound { padding: 10px 16px 10px 12px; font-size: 14px; gap: 8px; } .vidsound.mini { left: 8px; top: 8px; padding: 7px 12px 7px 9px; font-size: 13px; } }
 .vidcap { width: min(100%, calc((100vh - var(--navh) - 110px) * 16 / 9)); width: min(100%, calc((100dvh - var(--navh) - 110px) * 16 / 9)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; color: var(--ink-3); font-size: clamp(14px, 1.1vw, 17px); }
 .vidcap a { color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; } .vidcap a:hover { color: var(--ink); }
 .vidcap svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
