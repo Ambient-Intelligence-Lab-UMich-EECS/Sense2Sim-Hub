@@ -138,9 +138,10 @@ css = '''
 .incard .sim .ring { fill: none; stroke: var(--mc); stroke-width: 4; opacity: .55; } .incard .sim .ring.r2 { opacity: .35; }
 .incard .sim .dot { fill: #fff; filter: drop-shadow(0 0 18px var(--mc)); }
 .incard .scan { fill: var(--mc); opacity: 0; filter: blur(10px); }
-.incard .steps { position: relative; display: block; height: 1.4em; }
-.incard .st { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; } .incard .st.s1 { opacity: 1; }
+.incard .steps { display: grid; }
+.incard .st { grid-area: 1 / 1; opacity: 0; } .incard .st.s1 { opacity: 1; }
 /* one cycle: 9 s; the cards start a third apart; only while the section is in view (the hub's script adds .run) */
+@media (prefers-reduced-motion: no-preference) {
 .incoming.run .incard .ln { animation: inDraw 9s ease-out infinite; animation-delay: calc(var(--k) * 3s + var(--d)); }
 .incoming.run .incard .sheet { animation: inSheet 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
 .incoming.run .incard .sim { animation: inSim 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
@@ -150,7 +151,8 @@ css = '''
 .incoming.run .incard .st.s1 { animation: inS1 9s infinite; animation-delay: calc(var(--k) * 3s); }
 .incoming.run .incard .st.s2 { animation: inS2 9s infinite; animation-delay: calc(var(--k) * 3s); }
 .incoming.run .incard .st.s3 { animation: inS3 9s infinite; animation-delay: calc(var(--k) * 3s); }
-@keyframes inDraw { 0% { stroke-dashoffset: var(--l); } 30%, 100% { stroke-dashoffset: 0; } }
+}
+@keyframes inDraw { 0% { stroke-dashoffset: var(--l); } 30%, 59% { stroke-dashoffset: 0; } 60%, 100% { stroke-dashoffset: var(--l); } } /* (reset while the page is hidden) */
 @keyframes inSheet { 0%, 40% { opacity: 1; transform: none; } 50% { opacity: 0; transform: translateY(-20px); } 92% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes inSim { 0%, 42% { opacity: 0; } 52%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
 @keyframes inScan { 0%, 36% { opacity: 0; transform: translateX(-80px); } 38% { opacity: .7; } 50% { opacity: .7; transform: translateX(1640px); } 51%, 100% { opacity: 0; transform: translateX(1640px); } }
@@ -162,6 +164,7 @@ css = '''
 @media (max-width: 720px) { .incard:nth-child(n+2) { display: none; } }
 /* less motion: the simulator, still */
 @media (prefers-reduced-motion: reduce) { .incard .sheet, .incard .scan { display: none; } .incard .sim { opacity: 1; } .incoming .incard .st.s1 { opacity: 0; } .incoming .incard .st.s3 { opacity: 1; } }
+.incoming.still .incard .sheet, .incoming.still .incard .scan { display: none; } .incoming.still .incard .sim { opacity: 1; } .incoming.still .incard .st.s1 { opacity: 0; } .incoming.still .incard .st.s3 { opacity: 1; }
 @media (max-width: 600px) { .nav .nl { display: none; } }
 /* how it works on a phone: the five steps fit the stage (names only, smaller pictures) */
 @media (max-width: 600px) {
@@ -175,7 +178,7 @@ css = '''
 @media (prefers-reduced-motion: reduce) { .pcard, .pimg img { transition: none; } .pcard:hover { transform: none; } }
 '''
 s = sub("</style>", css + "</style>", s)
-s = sub("<!-- page:end -->", '<script>\n// more papers incoming: the cards\' animation runs only while they are in view\n(function () { var el = document.getElementById("incoming"); if (!el) return;\n  if (!("IntersectionObserver" in window)) { el.classList.add("run"); return; }\n  new IntersectionObserver(function (es) { es.forEach(function (e) { el.classList.toggle("run", e.isIntersecting); }); }, { rootMargin: "120px" }).observe(el); })();\n</script>\n<!-- page:end -->', s)
+s = sub("<!-- page:end -->", '<script>\n// more papers incoming: the cards\' animation runs only while they are in view\n(function () { var el = document.getElementById("incoming"); if (!el) return;\n  if (!("IntersectionObserver" in window)) { el.classList.add("still"); return; }\n  new IntersectionObserver(function (es) { es.forEach(function (e) { el.classList.toggle("run", e.isIntersecting); }); }, { rootMargin: "0px" }).observe(el); })();\n</script>\n<!-- page:end -->', s)
 for bad in ("../", "data-in", "Sense2Sim_Universe", "S2S_PAPER =", "id=\"cap-badge\"", "thumbs/use.jpg"):
     if bad in s: sys.exit("left from the paper's opening: " + bad)
 open("index.html", "w", encoding="utf-8").write(s)
