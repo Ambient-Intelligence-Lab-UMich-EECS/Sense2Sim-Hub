@@ -39,8 +39,9 @@ s = re.sub(r'<section class="cap capgo" id="cap-go">.*?</section>',
     </section>''', s, flags=re.S)
 
 # more papers on the way: three cards, each a paper being written that turns into a simulator, in turn (CSS only)
-def incoming():
-    def card(n, mod):
+def paper_anim():
+    # a paper writes itself, a scan passes, the paper becomes a simulator (the house animation of the incoming cards)
+    if True:
         lines = []
         for r in range(9):
             y = 270 + r * 46; x2 = 1010 if r % 4 != 3 else 880
@@ -58,9 +59,14 @@ def incoming():
                '<ellipse class="ring" cx="1050" cy="330" rx="300" ry="110"/><ellipse class="ring r2" cx="1050" cy="330" rx="190" ry="70"/>'
                '<circle class="dot" cx="1050" cy="330" r="26"/></g>')
         scan = '<rect class="scan" x="0" y="0" width="60" height="900"/>'
+        return sim + sheet + scan
+
+
+def incoming():
+    def card(n, mod):
         steps = '<span class="st s1">Reading the paper</span><span class="st s2">Building the model</span><span class="st s3">Checking it against the paper</span>'
-        return ('      <div class="pcard incard" style="--mc: var(--%s); --k: %d" aria-hidden="true"><span class="pimg"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">%s%s%s</svg></span>\n'
-                '        <span class="ptext"><strong>In the making</strong><span class="steps">%s</span><em>%s</em></span></div>') % (mod.lower(), n, sim, sheet, scan, steps, mod)
+        return ('      <div class="pcard incard" style="--mc: var(--%s); --k: %d" aria-hidden="true"><span class="pimg"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">%s</svg></span>\n'
+                '        <span class="ptext"><strong>In the making</strong><span class="steps">%s</span><em>%s</em></span></div>') % (mod.lower(), n, paper_anim(), steps, mod)
     mods = ["RF", "Optical", "Mechanical"]
     return ('    <div class="pgroup incoming" id="incoming" style="--n: 3"><h3>More papers incoming</h3>\n'
             '    <p class="inlead">More papers are being rebuilt with the same Sense2Sim skill. Each one lands here as a simulator when it passes its checks.</p>\n'
@@ -74,33 +80,49 @@ VIDEO = """
 <section class="vid" id="video" aria-label="Sense2Sim demo video">
   <div class="vidbox">
     <video id="demo" controls playsinline preload="metadata" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
+    <div class="vcover" id="vcover" role="button" tabindex="0" aria-label="Play the film: Sense2Sim in two minutes, with sound">
+      <div class="incard vcanim" style="--mc: var(--acoustic); --k: 0" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">@@ANIM@@</svg></div>
+      <span class="vcshade" aria-hidden="true"></span>
+      <span class="vcchip" aria-hidden="true"><i></i>Film · 2:07</span>
+      <span class="vcmid" aria-hidden="true">
+        <span class="vcplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <strong class="vctitle"><span class="vcagain">Watch again: </span><span class="vcname">Sense2Sim</span> in two minutes</strong>
+        <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound · 2560 × 1440</span>
+      </span>
+      <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"><i style="left: 12%"></i><i style="left: 30%"></i><i style="left: 52%"></i><i style="left: 74%"></i></span><span>2:07</span></span>
+    </div>
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg><span>Click for sound</span></button>
   </div>
   <div class="vidcap"><span>Sense2Sim in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
 </section>
 """
+VIDEO = VIDEO.replace("@@ANIM@@", paper_anim())
 VIDEO_JS = """<script>
-// the demo video (the owner, 2026-12-04: “用户用video link进来和hublink进来都直接开始自动播放，往下滚动超过这个页面就暂停，
-// 回来就续播”; then “不行的话还不如不自动播放，点击播放”): once the way in is gone it plays by itself with sound where the
-// browser lets it (Chrome does so on sites a reader often watches films on); where the browser refuses, the large play
-// button waits for a click, which plays with sound. If the reader mutes it, "Click for sound" gives the sound. The page pauses it when
-// it is less than half in view or the tab is hidden, and goes on when it is back; a pause by the reader stays.
+// the demo video (the owner, 2026-12-05: “还是做成点击再直接有声播放吧，但是我想有一个好看的封面，来引导用户点击，并且告诉他这是
+// 一个视频”; “也可以不从视频里面截，而是自己做动画，和其他跳转的动画一样”): a cover in the house animation (a paper writes
+// itself and becomes a simulator), marked as a film; a click or Enter on it plays the film with sound. The page pauses the
+// film when it is less than half in view or the tab is hidden, and goes on when it is back; a pause by the reader stays.
 // The source: hls.js (from jsdelivr), 1440p first on a large screen, automatic on a small one; the parts load only once
-// the film is in view or asked for. Without MediaSource the browser's own HLS; on any failure the 720p file.
+// the film is asked for. Without MediaSource the browser's own HLS; on any failure the 720p file.
 (function () {
-  var v = document.getElementById("demo"), b = document.getElementById("vidplay"), snd = document.getElementById("vidsound"),
+  var v = document.getElementById("demo"), b = document.getElementById("vidplay"), snd = document.getElementById("vidsound"), cov = document.getElementById("vcover"),
       SRC = "video/demo.m3u8", MP4 = "video/demo-720p.mp4", h = null;
-  var ready = false, held = true, blocked = false, seen = false, heard = false, mp4 = false; // held: paused by the page, to go on
+  var ready = false, held = false, blocked = false, seen = false, heard = false, mp4 = false; // held: paused by the page, to go on
   var entered = !document.getElementById("s2s-enter");
   b.hidden = true;
   function apart() { return document.pictureInPictureElement === v || document.fullscreenElement || document.webkitFullscreenElement || v.webkitDisplayingFullscreen; }
   function kick() { if (h && !h.s2sLoading) { h.s2sLoading = true; h.startLoad(-1); } }
   function go() {
     kick(); var r = v.play();
-    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; b.hidden = false; sync(); } }); // (no silent start)
+    if (r && r.catch) r.catch(function (e) { if (e && e.name === "NotAllowedError") { held = false; blocked = true; cov.classList.remove("busy"); cover(true); sync(); } });
   }
-  function auto() { if (seen) kick(); if (ready && held && entered && !document.hidden && (seen || apart()) && v.paused) go(); }
+  function cover(on) { cov.classList.toggle("gone", !on); cov.setAttribute("aria-hidden", on ? "false" : "true"); cov.tabIndex = on ? 0 : -1; }
+  function start(e) { if (!cov.classList.contains("gone")) { cov.classList.add("busy"); v.muted = false; held = true; if (e && e.detail === 0) v.focus(); if (ready) go(); } }
+  cov.addEventListener("click", start);
+  cov.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(e); } });
+  v.addEventListener("playing", function () { cov.classList.remove("busy"); cover(false); });
+  function auto() { if (ready && held && entered && !document.hidden && (seen || apart()) && v.paused) go(); }
   function hold() { if (!v.paused && !apart()) { held = true; v.pause(); } }
   function sync() { snd.hidden = heard || !(v.muted || v.volume === 0) || v.paused; }
   function toMp4() {
@@ -132,7 +154,7 @@ VIDEO_JS = """<script>
   snd.addEventListener("click", function (e) { v.muted = false; if (!v.volume) v.volume = 1; focusFilm(e); if (v.paused) { held = true; if (ready) go(); } });
   v.addEventListener("play", function () { if (!v.muted && v.volume > 0) heard = true; if (!snd.s2sTimer) snd.s2sTimer = setTimeout(function () { snd.classList.add("mini"); }, 6000); kick(); held = false; blocked = false; b.hidden = true; sync(); });
   v.addEventListener("pause", function () { if (held || v.ended) return sync(); b.hidden = false; sync(); });
-  v.addEventListener("ended", function () { held = false; b.hidden = false; sync(); });
+  v.addEventListener("ended", function () { held = false; b.hidden = true; cov.classList.add("again"); cover(true); sync(); });
   v.addEventListener("volumechange", function () { if (!v.muted && v.volume > 0) heard = true; sync(); });
   v.addEventListener("error", function () { if (!mp4) toMp4(); else if (/\\.mp4$/.test(v.currentSrc)) b.hidden = false; });
   // (the owner: “这俩都做”) the first click on the playing, silent picture gives the sound, not a pause; the control bar works as usual
@@ -141,6 +163,8 @@ VIDEO_JS = """<script>
     e.preventDefault(); e.stopImmediatePropagation(); v.muted = false; if (!v.volume) v.volume = 1;
   }, true);
   window.addEventListener("s2s-entered", function () { entered = true; auto(); });
+  // the cover's drawing runs only while it is in view
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { cov.classList.toggle("run", es[es.length - 1].isIntersecting); }).observe(cov); else cov.classList.add("run");
   document.addEventListener("visibilitychange", function () { if (document.hidden) hold(); else auto(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
     var e = es[es.length - 1]; seen = e.isIntersecting && e.intersectionRatio >= 0.5;
@@ -229,15 +253,15 @@ css = '''
 .incard .st { grid-area: 1 / 1; opacity: 0; } .incard .st.s1 { opacity: 1; }
 /* one cycle: 9 s; the cards start a third apart; only while the section is in view (the hub's script adds .run) */
 @media (prefers-reduced-motion: no-preference) {
-.incoming.run .incard .ln { animation: inDraw 9s ease-out infinite; animation-delay: calc(var(--k) * 3s + var(--d)); }
-.incoming.run .incard .sheet { animation: inSheet 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
-.incoming.run .incard .sim { animation: inSim 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
-.incoming.run .incard .scan { animation: inScan 9s linear infinite; animation-delay: calc(var(--k) * 3s); }
-.incoming.run .incard .wave { stroke-dasharray: 120 40; animation: inWave 1.2s linear infinite; }
-.incoming.run .incard .dot { animation: inDot 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.incoming.run .incard .st.s1 { animation: inS1 9s infinite; animation-delay: calc(var(--k) * 3s); }
-.incoming.run .incard .st.s2 { animation: inS2 9s infinite; animation-delay: calc(var(--k) * 3s); }
-.incoming.run .incard .st.s3 { animation: inS3 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .ln { animation: inDraw 9s ease-out infinite; animation-delay: calc(var(--k) * 3s + var(--d)); }
+:is(.incoming.run, .vcover.run) .incard .sheet { animation: inSheet 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .sim { animation: inSim 9s ease-in-out infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .scan { animation: inScan 9s linear infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .wave { stroke-dasharray: 120 40; animation: inWave 1.2s linear infinite; }
+:is(.incoming.run, .vcover.run) .incard .dot { animation: inDot 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+:is(.incoming.run, .vcover.run) .incard .st.s1 { animation: inS1 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .st.s2 { animation: inS2 9s infinite; animation-delay: calc(var(--k) * 3s); }
+:is(.incoming.run, .vcover.run) .incard .st.s3 { animation: inS3 9s infinite; animation-delay: calc(var(--k) * 3s); }
 }
 @keyframes inDraw { 0% { stroke-dashoffset: var(--l); } 30%, 59% { stroke-dashoffset: 0; } 60%, 100% { stroke-dashoffset: var(--l); } } /* (reset while the page is hidden) */
 @keyframes inSheet { 0%, 40% { opacity: 1; transform: none; } 50% { opacity: 0; transform: translateY(-20px); } 92% { opacity: 0; } 100% { opacity: 1; } }
@@ -263,6 +287,35 @@ css = '''
   background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
 .vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
 .vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
+/* the cover: the house animation behind, a film's marks on it (a chip, a large play button, the length, a player's bar) */
+.vcover { position: absolute; inset: 0; z-index: 2; cursor: pointer; overflow: hidden; background: #0b111c; transition: opacity .45s ease, visibility 0s linear 0s; }
+.vcover.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .45s ease, visibility 0s linear .45s; }
+.vcover:focus-visible { outline: 3px solid #9fc1ff; outline-offset: -3px; }
+.vcover .vcanim { position: absolute; inset: 0; border: 0; } .vcover .vcanim svg { display: block; width: 100%; height: 100%; }
+.vcover .vcshade { position: absolute; inset: 0; background: radial-gradient(ellipse 38% 42% at 50% 54%, rgba(5,7,11,.78), rgba(5,7,11,.35) 70%, rgba(5,7,11,.12)); }
+.vcover .vcchip { position: absolute; left: clamp(10px, 1.6vw, 22px); top: clamp(10px, 1.6vw, 22px); display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: 999px; background: rgba(5,7,11,.7); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: clamp(11px, 1vw, 14px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.vcover .vcchip i { width: 8px; height: 8px; border-radius: 50%; background: #ff5b5b; box-shadow: 0 0 10px #ff5b5b; }
+.vcover .vcmid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); width: min(86%, 760px); display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.6vh, 18px); text-align: center; }
+.vcover .vcplay { width: clamp(58px, 9vw, 128px); height: clamp(58px, 9vw, 128px); border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 0 0 rgba(159,193,255,.55), 0 0 60px rgba(159,193,255,.35); transition: transform .25s ease; }
+.vcover .vcplay svg { width: 42%; height: 42%; fill: #000; margin-left: 7%; }
+.vcover:hover .vcplay { transform: scale(1.07); }
+.vcover .vctitle { color: #fff; font-size: clamp(16px, 2.3vw, 38px); line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.vcover .vcname { background: linear-gradient(90deg, var(--acoustic), var(--rf) 38%, var(--electric) 68%, var(--optical)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.vcover .vcagain { display: none; } .vcover.again .vcagain { display: inline; }
+.vcover .vcsub { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: clamp(12px, 1.15vw, 18px); }
+.vcover .vcsub svg { width: 1.3em; height: 1.3em; fill: currentColor; } .vcover .vcsub svg .w { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.vcover .vcbar { position: absolute; left: clamp(12px, 2vw, 28px); right: clamp(12px, 2vw, 28px); bottom: clamp(10px, 1.8vw, 24px); display: flex; align-items: center; gap: 12px;
+  color: rgba(255,255,255,.75); font-size: clamp(11px, .95vw, 14px); font-variant-numeric: tabular-nums; }
+.vcover .vctrack { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.vcover .vctrack i { position: absolute; top: -2px; width: 2px; height: 8px; background: rgba(255,255,255,.45); }
+.vcover.busy .vcplay { background: rgba(255,255,255,.12); box-shadow: none; }
+.vcover.busy .vcplay svg { display: none; }
+.vcover.busy .vcplay::after { content: ""; width: 44%; height: 44%; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; animation: vcspin .8s linear infinite; }
+@keyframes vcspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .vcover .vcplay { animation: sndPulse 2s ease-out infinite; } }
+@media (max-width: 560px) { .vcover .vcsub { display: none; } .vcover .vcbar span:not(.vctrack) { display: none; } }
 /* the sound (the owner, 2026-12-05: “现在很难找到 取消静音按钮”): first large in the middle of the film, after 6 s small
    in its corner; both in the colours of the play button, with a slow pulse */
 .vidsound { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px;
