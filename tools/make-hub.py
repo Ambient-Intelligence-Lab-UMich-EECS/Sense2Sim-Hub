@@ -91,14 +91,14 @@ VIDEO = """
         <span class="incard vcanim" style="--mc: var(--acoustic); --k: 0"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">@@ANIM@@</svg></span>
         <span class="vcrow"><span class="vcplay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span class="vcrt"><strong class="vctitle"><span class="vcagain">Watch again: </span>Demo in two minutes</strong>
-          <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound · up to 4K</span></span></span>
+          <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound</span></span></span>
       </span>
       <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"><i style="left: 12%"></i><i style="left: 30%"></i><i style="left: 52%"></i><i style="left: 74%"></i></span><span>2:07</span></span>
     </div>
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg><span>Click for sound</span></button>
   </div>
-  <div class="vidcap"><span>Sense2Sim Demo in two minutes · up to 3840 × 2160</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
+  <div class="vidcap"><span>Sense2Sim Demo in two minutes</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
 </section>
 """
 VIDEO = VIDEO.replace("@@ANIM@@", paper_anim())
