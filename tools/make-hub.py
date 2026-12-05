@@ -66,6 +66,50 @@ def incoming():
             '    <p class="inlead">More papers are being rebuilt with the same Sense2Sim skill. Each one lands here as a simulator when it passes its checks.</p>\n'
             '    <div class="pgrid">\n' + "\n".join(card(i, m) for i, m in enumerate(mods)) + '\n    </div></div>')
 
+
+# the demo video, first on the page: a 2560 x 1440 copy at the master's bit rate (11.7 Mbit/s; ref 4, level 5.1, because
+# Chrome on macOS cannot decode the master's ref 16), cut into 6 s HLS parts (each under GitHub's 100 MB limit), and a
+# 1280 x 720 copy with the same part edges for slow connections; hls.js where the browser has MediaSource
+VIDEO = """
+<section class="vid" id="video" aria-label="Sense2Sim demo video">
+  <div class="vidbox">
+    <video id="demo" controls playsinline preload="none" poster="video/poster.jpg" aria-label="Sense2Sim demo video, 2 minutes"></video>
+    <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+  </div>
+  <div class="vidcap"><span>Sense2Sim in two minutes · 2560 × 1440</span><a href="#papers" id="vidnext">Scroll to the papers <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></a></div>
+</section>
+"""
+VIDEO_JS = """<script>
+// the demo video: hls.js (from jsdelivr) on the first play; 1440p first on a large screen, automatic on a small one;
+// without MediaSource, or when hls.js cannot load or fails, the browser's own HLS or the 720p file
+(function () {
+  var v = document.getElementById("demo"), b = document.getElementById("vidplay"), SRC = "video/demo.m3u8", MP4 = "video/demo-720p.mp4", state = 0; // 0 idle, 1 loading, 2 ready
+  function go() { var r = v.play(); if (r && r.catch) r.catch(function () { b.hidden = false; }); }
+  function plain() { state = 2; v.src = v.canPlayType("application/vnd.apple.mpegurl") ? SRC : MP4; go(); }
+  function start() {
+    if (state === 2) return go(); if (state === 1) return; state = 1; b.setAttribute("aria-busy", "true");
+    if (!(window.MediaSource || window.ManagedMediaSource)) return plain();
+    var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js";
+    s.onerror = plain;
+    s.onload = function () {
+      if (!window.Hls || !Hls.isSupported()) return plain();
+      var big = Math.min(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 1000;
+      var h = new Hls({ startLevel: big ? 1 : -1, capLevelToPlayerSize: false, maxBufferLength: 30 }); window.S2S_HLS = h;
+      h.on(Hls.Events.ERROR, function (e, d) { if (!d.fatal) return;
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && !h.s2sRetried) { h.s2sRetried = true; h.startLoad(); return; }
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !h.s2sRecovered) { h.s2sRecovered = true; h.recoverMediaError(); return; }
+        h.destroy(); window.S2S_HLS = null; v.src = MP4; go(); });
+      h.on(Hls.Events.MANIFEST_PARSED, function () { state = 2; go(); });
+      h.loadSource(SRC); h.attachMedia(v); };
+    document.head.appendChild(s);
+  }
+  b.addEventListener("click", start);
+  v.addEventListener("play", function () { if (state !== 2) { v.pause(); start(); return; } if (document.activeElement === b) v.focus(); b.hidden = true; b.removeAttribute("aria-busy"); });
+  v.addEventListener("pause", function () { if (!v.ended && state === 2) b.hidden = false; }); v.addEventListener("ended", function () { b.hidden = false; });
+})();
+</script>
+"""
+
 # the papers, in the page's flow under the scene
 groups = []
 for p in P:
@@ -88,6 +132,8 @@ papers = '''
 </section>
 ''' % ("\n".join(cards), incoming())
 s = sub("</main>", "</main>\n" + papers, s)
+s = sub('<main class="track" id="track">', VIDEO + '\n<main class="track" id="track">', s)
+s = sub("<!-- page:end -->", VIDEO_JS + "<!-- page:end -->", s)
 # the scripts: no paper of its own, nothing of a simulator to fetch, no medal
 s = re.sub(r"<script>\s*// this simulation's paper.*?</script>\s*", "", s, flags=re.S)
 hub = json.dumps([{"g": p["g"], "i": p["i"], "short": p["short"]} for p in P], ensure_ascii=False)
@@ -165,6 +211,23 @@ css = '''
 /* less motion: the simulator, still */
 @media (prefers-reduced-motion: reduce) { .incard .sheet, .incard .scan { display: none; } .incard .sim { opacity: 1; } .incoming .incard .st.s1 { opacity: 0; } .incoming .incard .st.s3 { opacity: 1; } }
 .incoming.still .incard .sheet, .incoming.still .incard .scan { display: none; } .incoming.still .incard .sim { opacity: 1; } .incoming.still .incard .st.s1 { opacity: 0; } .incoming.still .incard .st.s3 { opacity: 1; }
+
+/* ---- the demo video, first: the whole screen under the bar, the film as large as fits */
+.vid { padding: calc(var(--navh) + clamp(12px, 2.4vh, 28px)) var(--gutter-r) clamp(14px, 3vh, 32px) var(--gutter-l); min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; scroll-margin-top: 0; }
+.vidbox { position: relative; width: min(100%, calc((100vh - var(--navh) - 110px) * 16 / 9)); width: min(100%, calc((100dvh - var(--navh) - 110px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--line); background: #05070b; box-shadow: 0 0 80px rgba(107,152,255,.16); }
+.vidbox video { display: block; width: 100%; height: 100%; background: #000; }
+.vidplay { position: absolute; left: 50%; top: 50%; width: clamp(64px, 8vw, 104px); height: clamp(64px, 8vw, 104px); transform: translate(-50%, -50%); border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(90deg, var(--acoustic), #9fc1ff); box-shadow: 0 0 50px rgba(159,193,255,.45); display: grid; place-items: center; transition: transform .25s ease; }
+.vidplay:hover { transform: translate(-50%, -50%) scale(1.06); } .vidplay[hidden] { display: none; }
+.vidplay svg { width: 44%; height: 44%; fill: #000; margin-left: 6%; }
+.vidcap { width: min(100%, calc((100vh - var(--navh) - 110px) * 16 / 9)); width: min(100%, calc((100dvh - var(--navh) - 110px) * 16 / 9)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; color: var(--ink-3); font-size: clamp(14px, 1.1vw, 17px); }
+.vidcap a { color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; } .vidcap a:hover { color: var(--ink); }
+.vidcap svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) { .vidcap svg { animation: nudge 1.9s ease-in-out infinite; } }
+@media (max-width: 700px) and (orientation: portrait) { .vid { min-height: 0; padding-top: calc(var(--navh) + 16px); } .vidbox, .vidcap { width: 100%; } .vidbox { border-radius: 12px; } }
+@media (max-height: 520px) { .vid { gap: 8px; padding-top: calc(var(--navh) + 8px); padding-bottom: 8px; } .vidbox, .vidcap { width: min(100%, calc((100vh - var(--navh) - 56px) * 16 / 9)); width: min(100%, calc((100dvh - var(--navh) - 56px) * 16 / 9)); } }
 @media (max-width: 600px) { .nav .nl { display: none; } }
 /* how it works on a phone: the five steps fit the stage (names only, smaller pictures) */
 @media (max-width: 600px) {

@@ -764,7 +764,7 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
-    if (!forced && track.getBoundingClientRect().bottom < 60) { last = now; return; } // (the hub: the scene out of view, under the papers)
+    var tr = track.getBoundingClientRect(); if (!forced && (tr.bottom < 60 || tr.top >= window.innerHeight)) { last = now; return; } // (out of view: the video above, the papers below) // (the hub: the scene out of view, under the papers)
     var t = forced ? forcedT : now / 1000, dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
     if (forced) p = forcedP; else { var pt = scrollTarget(); p += (pt - p) * (1 - Math.exp(-dt * 6.5)); if (Math.abs(pt - p) < 0.00002) p = pt; }
     mx += (mxT - mx) * (1 - Math.exp(-dt * 4)); my += (myT - my) * (1 - Math.exp(-dt * 4));
@@ -984,6 +984,8 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var fwd = e.key === "ArrowRight" || e.key === "ArrowDown" || (e.key === " " && !e.shiftKey) || e.key === "PageDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
     if (!fwd && !back) return;
+    if (e.defaultPrevented || (e.target && e.target.closest && e.target.closest('video, button, input, select, textarea, [contenteditable]'))) return; // (a control keeps its own keys)
+    if (window.scrollY < track.offsetTop - 4) return; // (the hub: the video above the story, the keys scroll as usual)
     if (past() && !(back && window.scrollY <= track.offsetTop + track.offsetHeight - window.innerHeight + 8)) return;
     e.preventDefault(); if (performance.now() < lockUntil) return; stopAt = nearest(); step(fwd ? 1 : -1);
   });
