@@ -855,16 +855,17 @@
         return [x, y, x + L.w, y + L.h];
       }
       if (L.c !== c) {
-        L.c = c;
+        L.c = c; L.off = true;
         for (var tr = 0; tr < 6; tr++) {
           L.k = list[Math.floor(hash2(c, j + 97 * tr) * list.length) % list.length];
           L.el.textContent = NAMES[L.k]; L.el.classList.toggle("me", HUB.indexOf(L.k) >= 0); L.w = L.el.offsetWidth; L.h = L.el.offsetHeight;
           var r0 = spot(L.k);
-          if (!nameRects.some(function (g) { return meet(g, r0); })) break;
+          if (!nameRects.some(function (g) { return meet(g, r0); })) { L.off = false; break; } // (no free place: this label rests for this turn)
         }
       }
-      var r = spot(L.k), env = smooth(seg(ph, 0, 0.16)) * (1 - smooth(seg(ph, 0.74, 1)));
-      shown.forEach(function (o) { if (meet(o.r, r)) env *= 1 - o.e; });
+      var r = spot(L.k), env = L.off ? 0 : smooth(seg(ph, 0, 0.16)) * (1 - smooth(seg(ph, 0.74, 1)));
+      if (nameRects.some(function (g) { return meet(g, r); })) env = 0; // (the layout changed since the label took its star)
+      shown.forEach(function (o) { if (o.e > 0.001 && meet(o.r, r)) env = 0; }); // (where two names would meet, the later one waits)
       shown.push({ r: [r[0] - 6, r[1] - 3, r[2] + 6, r[3] + 3], e: env });
       place(L.el, r[0], r[1], env * la);
       hiK[j] = L.k; hiA[j] = env * la;
