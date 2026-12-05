@@ -16,7 +16,7 @@ s = src
 s = re.sub(r"<title>[^<]*</title>", "<title>Sense2Sim</title>", s)
 s = re.sub(r"https://ambient-intelligence-lab-umich-eecs\.github\.io/Sense2Sim_Universe/pages/universe/index\.html", UNI, s)
 s = re.sub(r"https://ambient-intelligence-lab-umich-eecs\.github\.io/Sense2Sim_Universe/pages/world/index\.html#home", WORLD, s)
-s = re.sub(r'<a href="\.\./#who" class="navgo" data-in>[^<]*</a>', '<a href="#papers" class="navgo">Papers ›</a>', s)
+s = re.sub(r'<a href="\.\./#who" class="navgo" data-in>[^<]*</a>', '<a href="#papers" class="navgo">Simulators ›</a>', s)
 s = re.sub(r'\s*<p class="thispaper">.*?</p>', '\n      <p class="thispaper">Thirteen sensing papers, each rebuilt as a simulator you can run</p>', s, flags=re.S)
 s = re.sub(r"(<h2>Sensing Universe</h2>\s*<p>Every paper is a star, gathered by how it senses\.)[^<]*", r"\1", s)
 # the bar on a phone: "Sensing" left out, so the four ways in fit
