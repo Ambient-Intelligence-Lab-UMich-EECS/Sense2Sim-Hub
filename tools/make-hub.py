@@ -44,7 +44,7 @@ for p in P:
     groups[-1][1].append(p)
 cards = []
 for mod, ps in groups:
-    cards.append('    <div class="pgroup" style="--mc: var(--%s)"><h3>%s</h3><div class="pgrid">' % (mod.lower(), mod))
+    cards.append('    <div class="pgroup" style="--mc: var(--%s); --n: %d"><h3>%s</h3><div class="pgrid">' % (mod.lower(), len(ps), mod))
     for p in ps:
         cards.append('''      <a class="pcard" href="%s" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/%s.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>%s</strong><span>%s</span><em>%s</em></span></a>''' % (BASE.format(p["repo"]), p["repo"], html.escape(p["short"]), html.escape(re.sub(r"^"+re.escape(p["short"])+r":\s*","",p["title"])), html.escape(p["venue"])))
@@ -71,9 +71,11 @@ css = '''
 .phead h2 { margin: 10px 0 0; font-weight: 600; letter-spacing: -0.03em; font-size: clamp(32px, 4.4vw, 68px); line-height: 1.16; padding-bottom: .1em; text-wrap: balance;
   background: linear-gradient(180deg, #ffffff 30%, #b9bcc6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .phead > p:last-child { margin: 12px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.5vw, 24px); line-height: 1.4; text-wrap: balance; }
-.pgroup { width: min(1480px, 100%); margin: 0 auto clamp(28px, 4vh, 48px); }
+.pgroup { width: min(1760px, 100%); margin: 0 auto clamp(28px, 4vh, 48px); }
 .pgroup h3 { margin: 0 0 14px; padding: 0 4px; font: 600 clamp(14px, 1.1vw, 18px)/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mc); }
-.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.pgrid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+/* (each group fills the row: its cards share the width, two wider than three; one under another on a phone) */
+@media (max-width: 720px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
 .pcard { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--card); overflow: hidden;
   transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
 .pcard:hover, .pcard:focus-visible { border-color: color-mix(in srgb, var(--mc) 70%, transparent); box-shadow: 0 0 44px color-mix(in srgb, var(--mc) 30%, transparent); transform: translateY(-3px); }

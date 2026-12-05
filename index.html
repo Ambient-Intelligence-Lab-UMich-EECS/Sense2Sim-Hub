@@ -202,9 +202,11 @@ a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:h
 .phead h2 { margin: 10px 0 0; font-weight: 600; letter-spacing: -0.03em; font-size: clamp(32px, 4.4vw, 68px); line-height: 1.16; padding-bottom: .1em; text-wrap: balance;
   background: linear-gradient(180deg, #ffffff 30%, #b9bcc6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .phead > p:last-child { margin: 12px auto 0; color: var(--ink-2); font-size: clamp(17px, 1.5vw, 24px); line-height: 1.4; text-wrap: balance; }
-.pgroup { width: min(1480px, 100%); margin: 0 auto clamp(28px, 4vh, 48px); }
+.pgroup { width: min(1760px, 100%); margin: 0 auto clamp(28px, 4vh, 48px); }
 .pgroup h3 { margin: 0 0 14px; padding: 0 4px; font: 600 clamp(14px, 1.1vw, 18px)/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mc); }
-.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+.pgrid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+/* (each group fills the row: its cards share the width, two wider than three; one under another on a phone) */
+@media (max-width: 720px) { .pgrid { grid-template-columns: minmax(0, 1fr); } }
 .pcard { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--card); overflow: hidden;
   transition: border-color .3s ease, box-shadow .3s ease, transform .3s ease; }
 .pcard:hover, .pcard:focus-visible { border-color: color-mix(in srgb, var(--mc) 70%, transparent); box-shadow: 0 0 44px color-mix(in srgb, var(--mc) 30%, transparent); transform: translateY(-3px); }
@@ -304,7 +306,7 @@ a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:h
 <section class="papers" id="papers" aria-label="The papers">
   <div class="phead"><p class="howeye">The papers</p><h2>Thirteen papers you can run</h2>
     <p>Each opens its own simulator in a new tab: the paper's method, in its place, with its devices.</p></div>
-    <div class="pgroup" style="--mc: var(--acoustic)"><h3>Acoustic</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--acoustic); --n: 3"><h3>Acoustic</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-LLAP/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/LLAP.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>LLAP</strong><span>Device-Free Gesture Tracking Using Acoustic Signals</span><em>ACM MobiCom 2016</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-VECTOR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/VECTOR.jpg" alt="" loading="lazy"></span>
@@ -312,31 +314,31 @@ a.hnode .htext strong::after { content: " ›"; color: var(--ink-3); } a.hnode:h
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-WindDancer/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/WindDancer.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>WindDancer</strong><span>Understanding Acoustic Sensing under Ambient Airflow</span><em>ACM IMWUT 2025</em></span></a>
     </div></div>
-    <div class="pgroup" style="--mc: var(--electric)"><h3>Electric</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--electric); --n: 2"><h3>Electric</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Inkput/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Inkput.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>Inkput</strong><span>Conductive Inkjet Printed Passive 2D TrackPad for VR Interaction</span><em>ACM MobiCom 2018</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SwimHR/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SwimHR.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>SwimHR</strong><span>Wearable-Free Heart Rate Monitoring for Swimmers via Water-Mediated ECG Sensing</span><em>ACM MobiCom 2026</em></span></a>
     </div></div>
-    <div class="pgroup" style="--mc: var(--magnetic)"><h3>Magnetic</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--magnetic); --n: 2"><h3>Magnetic</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagDesk/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagDesk.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MagDesk</strong><span>Interactive Tabletop Workspace Based on Passive Magnetic Tracking</span><em>ACM IMWUT 2024</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MagX/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MagX.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MagX</strong><span>Wearable, Untethered Hands Tracking with Passive Magnets</span><em>ACM MobiCom 2021</em></span></a>
     </div></div>
-    <div class="pgroup" style="--mc: var(--mechanical)"><h3>Mechanical</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--mechanical); --n: 2"><h3>Mechanical</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-Seismo/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/Seismo.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>Seismo</strong><span>Blood Pressure Monitoring using Built-in Smartphone Accelerometer and Camera</span><em>ACM CHI 2018</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-SurfaceVibe/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/SurfaceVibe.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>SurfaceVibe</strong><span>Vibration-Based Tap &amp; Swipe Tracking on Ubiquitous Surfaces</span><em>ACM/IEEE IPSN 2017</em></span></a>
     </div></div>
-    <div class="pgroup" style="--mc: var(--optical)"><h3>Optical</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--optical); --n: 2"><h3>Optical</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireLens/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireLens.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MoiréLens</strong><span>Bringing Schlieren Imaging into Real-World Environments Using Moiré Patterns</span><em>ACM SenSys 2026</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MoireWidgets/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MoireWidgets.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MoiréWidgets</strong><span>High-Precision, Passive Tangible Interfaces via Moiré Effect</span><em>ACM CHI 2024</em></span></a>
     </div></div>
-    <div class="pgroup" style="--mc: var(--rf)"><h3>RF</h3><div class="pgrid">
+    <div class="pgroup" style="--mc: var(--rf); --n: 2"><h3>RF</h3><div class="pgrid">
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-MilliMirror/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/MilliMirror.jpg" alt="" loading="lazy"></span>
         <span class="ptext"><strong>MilliMirror</strong><span>3D Printed Reflecting Surface for Millimeter-Wave Coverage Expansion</span><em>ACM MobiCom 2022</em></span></a>
       <a class="pcard" href="https://ambient-intelligence-lab-umich-eecs.github.io/Sense2Sim-mmVib/?study=1" target="_blank" rel="noopener"><span class="pimg"><img src="img/papers/mmVib.jpg" alt="" loading="lazy"></span>
