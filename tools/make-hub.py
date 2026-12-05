@@ -94,7 +94,7 @@ VIDEO = """
           <span class="vcrt"><strong class="vctitle"><span class="vcagain">Watch again: </span>Demo in two minutes</strong>
           <span class="vcsub"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/></svg>With sound</span></span></span>
       </span>
-      <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"><i style="left: 12%"></i><i style="left: 30%"></i><i style="left: 52%"></i><i style="left: 74%"></i></span><span>2:07</span></span>
+      <span class="vcbar" aria-hidden="true"><span>0:00</span><span class="vctrack"></span><span>2:07</span></span>
     </div>
     <button class="vidplay" id="vidplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     <button class="vidsound" id="vidsound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M16 9l5 6M21 9l-5 6"/></svg><span>Click for sound</span></button>
@@ -406,7 +406,6 @@ css = '''
 .vcover .vcbar { position: absolute; left: clamp(12px, 2vw, 28px); right: clamp(12px, 2vw, 28px); bottom: clamp(10px, 1.8vw, 24px); display: flex; align-items: center; gap: 12px;
   color: rgba(255,255,255,.75); font-size: clamp(11px, .95vw, 14px); font-variant-numeric: tabular-nums; }
 .vcover .vctrack { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
-.vcover .vctrack i { position: absolute; top: -2px; width: 2px; height: 8px; background: rgba(255,255,255,.45); }
 .vcover.busy .vcplay { background: rgba(255,255,255,.12); box-shadow: none; }
 .vcover.busy .vcplay svg { display: none; }
 .vcover.busy .vcplay::after { content: ""; width: 44%; height: 44%; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; }
